@@ -50,6 +50,8 @@
   .refresh-btn:disabled { opacity: .6; cursor: not-allowed; }
   .toolbar-note { font-size: 12px; color: #999; margin-left: auto; }
   .disclaimer { font-size: 12px; color: #888; margin: 0 0 16px; }
+  .guest-note { font-size: 13px; color: #555; background: #fff8e6; border: 1px solid #f1d58a; border-radius: 8px; padding: 10px 14px; margin: 0 0 12px; }
+  .guest-note a { color: #4338ca; }
 
   .mover { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #f0f0f0; }
   .mover:last-child { border-bottom: none; }
@@ -101,6 +103,8 @@
   html[data-theme="dark"] .mover-img { background: #2a2a2d; }
   html[data-theme="dark"] .mover-reason, html[data-theme="dark"] .mover-price { color: #aaa; }
   html[data-theme="dark"] .mine-tag { background: #26264a; color: #a5b4fc; }
+  html[data-theme="dark"] .guest-note { background: #2a2414; border-color: #6b5520; color: #d8d2bd; }
+  html[data-theme="dark"] .guest-note a { color: #a5b4fc; }
   html[data-theme="dark"] .lang-badge { background: #4a2323; color: #fca5a5; }
   html[data-theme="dark"] .theme-toggle { background: #252528; border-color: #383838; color: #e0e0e0; }
 </style>
@@ -114,11 +118,15 @@
     <div class="header-sub">How card prices moved over the last week</div>
   </div>
   <div class="nav">
+    {% if not is_guest %}
     <a href="/">Dashboard</a>
     <a href="/map">Map</a>
     <a href="/status">Status</a>
     <a href="/monitor-alerts-setup">Monitor Alerts Setup</a>
-    <a href="/tips">Tips, Tricks, and Guide</a>
+    {% elif user_id %}
+    <a href="/sample">Dashboard</a>
+    {% endif %}
+    {% if user_id %}<a href="/tips">Tips, Tricks, and Guide</a>{% endif %}
     {% set can_view_network = is_admin or request.session.get('mod', False) or request.session.get('all_mods', False) %}
     {% if can_view_network %}
     <div class="nav-group">
@@ -146,7 +154,11 @@
       </div>
     </div>
     <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Dark mode">🌙</button>
+    {% if is_guest and not user_id %}
+    <a href="/login">Sign in with Discord</a>
+    {% else %}
     <a href="/logout">Log out</a>
+    {% endif %}
   </div>
 </div>
 
@@ -157,15 +169,27 @@
       <div class="btn-group" id="gameSwitch"></div>
       <div class="btn-group" id="periodSwitch" aria-label="Period"></div>
       <select class="week-select" id="weekSelect" onchange="onWeekChange()" aria-label="Week"></select>
+      {% if not is_guest %}
       <div class="btn-group">
         <button id="scopeAll" class="active" onclick="setScope('all')">All cards</button>
         <button id="scopeMine" onclick="setScope('mine')">Cards I track</button>
       </div>
+      {% endif %}
       {% if is_admin %}<button class="refresh-btn" id="rebuildBtn" onclick="rebuildWeek()">Rebuild this week</button>{% endif %}
       <span class="toolbar-note" id="weekNote"></span>
     </div>
   </div>
 
+  {% if is_guest and not user_id %}
+  <p class="guest-note"><strong>Guest account restriction:</strong> these lists only include cards
+    from the newest sets, the same ones you can browse in the Catalog.
+    <a href="/login">Sign in with Discord</a> to see every set.</p>
+  {% elif is_guest %}
+  <p class="guest-note"><strong>Limited access:</strong> these lists only include cards from the
+    newest sets, the same ones you can browse in the Catalog. Get the <strong>Intel</strong> or
+    <strong>Monitor</strong> role <a href="{{ upgrade_url }}" target="_blank" rel="noopener">here</a>
+    to see every set.</p>
+  {% endif %}
   <p class="disclaimer">These lists describe recent price moves. They aren't buy or sell advice.</p>
 
   <div id="lists"><div class="empty">Loading…</div></div>
@@ -256,8 +280,9 @@ function renderControls(){
   sel.innerHTML = DATA.weeks.map(w =>
     `<option value="${esc(w)}"${w === DATA.week ? ' selected' : ''}>${esc(fmtWeek(w, weeks))}</option>`).join('');
   sel.style.display = DATA.weeks.length ? '' : 'none';
-  document.getElementById('scopeAll').classList.toggle('active', scope === 'all');
-  document.getElementById('scopeMine').classList.toggle('active', scope === 'mine');
+  const sa = document.getElementById('scopeAll'), sm = document.getElementById('scopeMine');
+  if (sa) sa.classList.toggle('active', scope === 'all');
+  if (sm) sm.classList.toggle('active', scope === 'mine');
 }
 
 function setGame(k){ gameKey = k; renderControls(); render(); }

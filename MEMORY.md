@@ -2694,3 +2694,16 @@ Cross-repo with ava_bot ("card ID reads the shared catalog", logged there). The 
 - **On the page:** the Grading Calculator is the only place with the scanner, and grading is still off for Lorcana and Gundam (not enabled, deliberately). A Lorcana or Gundam scan fills the name, set and number boxes and says "Scanned a Lorcana card — this calculator covers ..., so nothing was auto-matched." No grading was switched on.
 - Not done: Gundam reprints keep their original number in a later set, so find-card finds two sets and answers "no single match"; and two prints of one Gundam number in the same set pick the first row. Left as is until the bot or page needs better.
 - Tests: tests/test_scan_games.py (real Postgres in its own schema, mocked Anthropic client).
+
+## 2026-11-30 — "This week" open to free users, limited to the newest sets (branch weekly-nav-access)
+
+The This week page was members and paying accounts only, and only the Card Tracker and Catalog menus linked to it. Request: link it from every page, and give free users the same set limits as the Catalog.
+- **Access now matches /catalog.** Members and paying accounts see every set. Guests (/guest) and role-less Discord accounts see the guest tier. Nobody signed in still goes to sign-in. The demo redirect to /sample-card-tracker is gone. Discord users now get the same terms check as the Catalog.
+- **Free tier = the Catalog's guest set ceiling, per game** (`_catalog_guest_ceiling`, Pokémon English + Japanese). `_weekly_guest_rows` in main.py keeps only rows whose Catalog card is in an allowed set, takes the first 15 of each list and re-ranks them from 1. Rows with no Catalog card behind them (some tracked cards) are left out, since they can't be placed in a set. If the set lookup fails, free users see nothing rather than everything.
+- **Chosen: B "Deeper lists".** `weekly_report.STORE_SIZE` (env `WEEKLY_STORE_SIZE`, default 100) rows are stored per list, and `LIST_SIZE` (15) stays the display size. Members get rank ≤ 15. Free users get the first 15 from their sets, so their lists stay full.
+  - Rejected **A**, filtering the stored top 15: free lists would often be nearly empty, because the biggest moves are often in older sets.
+  - Rejected **C**, a separate stored guest report: two builds to keep in step, for no gain over filtering at read time.
+- **Free users get no "Cards I track"** (they have no tracker), no rebuild button, and the Catalog's guest nav. They also get a note that the lists cover the newest sets only, with a sign-in link for guests and the role link for role-less accounts.
+- **Nav:** "This week" sits after Tracker in every Nexus Playground menu (21 templates), and there's a tile on guest_home. landing.html has no menu, so it's unchanged.
+- Reports built before this change hold only 15 rows per list, so free users' lists for those weeks are short until the week is rebuilt ("Rebuild this week", admin) or the next Monday build runs.
+- Tests (scratchpad, local Postgres): it_weekly (44 checks, store depth); it_weekly_tiers (41 checks, real app + sessions for member, paying account, role-less, guest and signed-out users); it_backfill (22); unit tests (41). Checked in the browser at desktop and phone width.

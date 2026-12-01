@@ -2901,30 +2901,23 @@ async def card_tracker_page(request: Request):
 
 @app.get("/weekly", response_class=HTMLResponse)
 async def weekly_page(request: Request):
-    """"This week" price-move lists. Same access as /card-tracker: a full
-    member or a paying local account; guests get the sign-in preview and
-    demo/role-less accounts go to the trial. The data itself only comes from
-    /api/weekly-report, which is gated the same way."""
+    """"This week" price-move lists. Same access as /catalog: members and
+    paying accounts see everything; guests and demo/role-less accounts see
+    the guest tier (cards from the newest sets only, filtered in
+    /api/weekly-report). Not signed in at all gets the sign-in preview."""
     user = request.session.get("user")
-    subscriber = None
-    if not user:
-        if await account_has_access(request):
-            subscriber = {"id": current_account_id(request),
-                          "username": request.session.get("account_email", "Member")}
-        else:
-            return login_redirect_or_preview(
-                request, title="This Week's Price Moves — Nexus Card Co",
-                description="Weekly lists of the biggest card price risers, fallers and "
-                            "cards worth watching. Sign in with Discord to see them.")
-    if user and is_demo(request):
-        return RedirectResponse("/sample-card-tracker")
+    if user:
+        if not await terms_current(request, user):
+            return RedirectResponse("/terms")
+    elif not is_guest(request) and not await account_has_access(request):
+        return login_redirect_or_preview(
+            request, title="This Week's Price Moves — Nexus Card Co",
+            description="Weekly lists of the biggest card price risers, fallers and "
+                        "cards worth watching. Sign in with Discord or continue as a "
+                        "guest to see them.")
     return templates.TemplateResponse(request, "weekly.html", {
         "request": request,
-        "username": (user or subscriber)["username"],
-        "avatar": user.get("avatar") if user else None,
-        "user_id": (user or subscriber)["id"],
-        "is_admin": bool(user) and int(user["id"]) in ADMIN_USER_IDS,
-        "is_mod": bool(user) and request.session.get("mod", False),
+        **await _viewer_context(request, user, allow_account=True),
     })
 
 
@@ -2937,11 +2930,45 @@ def _weekly_json_value(v):
     return v
 
 
+async def _weekly_guest_rows(pool, rows: list) -> list:
+    """The guest tier's view of a week: only cards from the sets a guest can
+    see in the Catalog (the same per-game ceiling), the first LIST_SIZE of
+    each list, re-ranked from 1. A row with no Catalog card behind it can't be
+    placed in a set, so it is left out."""
+    ids = sorted({r["catalog_id"] for r in rows if r.get("catalog_id")})
+    if not ids:
+        return []
+    async with pool.acquire() as conn:
+        found = await conn.fetch(
+            "SELECT id, game, set_id FROM catalog_cards WHERE id = ANY($1::int[])", ids)
+    set_of = {r["id"]: (r["game"], str(r["set_id"] or "")) for r in found}
+    allowed: dict = {}
+    for g in {g for g, _s in set_of.values()}:
+        try:
+            ceiling = await _catalog_guest_ceiling(pool, g, ["english", "japanese"])
+        except Exception:
+            logger.exception("Weekly report: guest set list failed for %s", g)
+            ceiling = []
+        allowed[g] = {str(s) for s in ceiling}
+    out, counts = [], {}
+    for r in rows:
+        place = set_of.get(r.get("catalog_id"))
+        if not place or place[0] != r["game"] or place[1] not in allowed.get(place[0], ()):
+            continue
+        n = counts.get((r["game"], r["list"]), 0)
+        if n >= weekly_report.LIST_SIZE:
+            continue
+        counts[(r["game"], r["list"])] = n + 1
+        out.append({**r, "rank": n + 1})
+    return out
+
+
 @app.get("/api/weekly-report")
 @limiter.limit("60/minute")
 async def api_weekly_report(request: Request, week: str = "", game: str = "",
-                            user=Depends(get_member_or_subscriber)):
+                            user=Depends(get_current_user_or_guest)):
     pool = request.app.state.db
+    guest_tier = bool(user.get("guest"))
     if game and game not in games.KEYS:
         raise HTTPException(status_code=400, detail="Unknown game.")
     weeks = await weekly_report.report_weeks(pool)
@@ -2959,9 +2986,14 @@ async def api_weekly_report(request: Request, week: str = "", game: str = "",
     if chosen is not None:
         raw = await weekly_report.read_report(pool, chosen, game or None)
         rows = [{k: _weekly_json_value(v) for k, v in dict(r).items()} for r in raw]
-    async with pool.acquire() as conn:
-        mine = await conn.fetch(
-            "SELECT card_id FROM user_tracked_cards WHERE user_id = $1", int(user["id"]))
+    if guest_tier:
+        rows = await _weekly_guest_rows(pool, rows)
+        mine = []
+    else:
+        rows = [r for r in rows if (r.get("rank") or 0) <= weekly_report.LIST_SIZE]
+        async with pool.acquire() as conn:
+            mine = await conn.fetch(
+                "SELECT card_id FROM user_tracked_cards WHERE user_id = $1", int(user["id"]))
     return JSONResponse({
         "week": chosen.isoformat() if chosen else None,
         "weeks": [w.isoformat() for w in weeks],
