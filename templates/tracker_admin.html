@@ -4,141 +4,93 @@
 <meta charset="UTF-8">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/icon-180.png">
-<script>try{var __t=localStorage.getItem('theme');if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
+<script>try{var __t=localStorage.getItem('theme');if(localStorage.getItem('themeAuto')==='1'){var __h=new Date().getHours();__t=__h>=5&&__h<10?'morning':(__h>=10&&__h<18?'light':'dark');}if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tracker Management — Nexus Card Co</title>
+{% include "_head.html" %}
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f4f5; color: #111; min-height: 100vh; }
-  .header { background: #fff; border-bottom: 1px solid #e4e4e7; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
-  .header-title { font-size: 16px; font-weight: 600; color: #111; }
-  .header-sub { font-size: 12px; color: #999; margin-top: 1px; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); min-height: 100vh; }
+  .header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .header-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .header-sub { font-size: 13px; color: var(--ink-4); margin-top: 1px; }
   .nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .nav a { font-size: 12px; color: #555; text-decoration: none; padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; white-space: nowrap; }
-  .nav a:hover { background: #f4f4f5; }
-  .nav a.active { background: #5865F2; color: #fff; border-color: #5865F2; }
+  .nav a { font-size: 13px; color: var(--ink-3); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); white-space: nowrap; }
+  .nav a:hover { background: var(--bg); }
+  .nav a.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .nav-group { position: relative; display: inline-flex; }
-  .nav-group-btn { font-family: inherit; font-size: 12px; color: #555; padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-  .nav-group-btn:hover { background: #f4f4f5; }
-  .nav-group-btn.active, .nav-group.open .nav-group-btn { background: #5865F2; color: #fff; border-color: #5865F2; }
+  .nav-group-btn { font-family: inherit; font-size: 13px; color: var(--ink-3); padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .nav-group-btn:hover { background: var(--bg); }
+  .nav-group-btn.active, .nav-group.open .nav-group-btn { background: var(--accent); color: #fff; border-color: var(--accent); }
   .nav-caret { font-size: 9px; line-height: 1; }
-  .nav-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 170px; padding: 4px; background: #fff; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
+  .nav-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 170px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
   .nav-group.open .nav-menu { display: block; }
-  .nav-menu a { display: block; padding: 6px 10px; border: none; border-radius: 5px; background: none; font-size: 12px; color: #555; text-decoration: none; white-space: nowrap; }
-  .nav-menu a:hover { background: #f4f4f5; }
-  .nav-menu a.active { background: #5865F2; color: #fff; }
-  .theme-toggle { font-family: inherit; font-size: 13px; padding: 3px 8px; border: 1px solid #ddd; border-radius: 6px; background: #fff; cursor: pointer; line-height: 1.4; }
+  .nav-menu a { display: block; padding: 6px 10px; border: none; border-radius: 8px; background: none; font-size: 13px; color: var(--ink-3); text-decoration: none; white-space: nowrap; }
+  .nav-menu a:hover { background: var(--bg); }
+  .nav-menu a.active { background: var(--accent); color: #fff; }
+  .theme-toggle { font-family: inherit; font-size: 13px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; line-height: 1.4; }
   .main { padding: 24px; max-width: 1200px; margin: 0 auto; }
 
   .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .stat-card { background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 13px 15px; }
-  .stat-label { font-size: 11px; color: #888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
+  .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; }
+  .stat-label { font-size: 12px; color: var(--ink-3); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
   .stat-value { font-size: 20px; font-weight: 600; }
-  .stat-sub { font-size: 11px; color: #999; margin-top: 3px; }
+  .stat-sub { font-size: 12px; color: var(--ink-4); margin-top: 3px; }
 
-  .card { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
   .card-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-  .card-desc { font-size: 12.5px; color: #777; line-height: 1.6; margin-bottom: 14px; }
+  .card-desc { font-size: 12.5px; color: var(--ink-3); line-height: 1.6; margin-bottom: 14px; }
 
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
   .field { flex: 1 1 190px; min-width: 150px; }
-  label { display: block; font-size: 11.5px; color: #666; margin-bottom: 4px; }
-  input[type=text], select { width: 100%; font-family: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #111; }
-  input:focus, select:focus { outline: none; border-color: #5865F2; }
+  label { display: block; font-size: 11.5px; color: var(--ink-3); margin-bottom: 4px; }
+  input[type=text], select { width: 100%; font-family: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
 
-  .btn { font-family: inherit; font-size: 12.5px; padding: 8px 14px; border-radius: 8px; border: 1px solid #ddd; background: #fff; color: #444; cursor: pointer; white-space: nowrap; }
-  .btn:hover { background: #f4f4f5; }
-  .btn-primary { background: #5865F2; color: #fff; border-color: #5865F2; }
-  .btn-primary:hover { background: #4752d4; }
+  .btn { font-family: inherit; font-size: 12.5px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
   .btn:disabled { opacity: .55; cursor: default; }
   .btn-sm { font-size: 11.5px; padding: 5px 10px; }
 
   .msg { font-size: 12.5px; margin-top: 10px; line-height: 1.6; }
-  .msg.ok { color: #16794c; }
-  .msg.err { color: #b42318; }
-  .msg.busy { color: #777; }
-  .hint { font-size: 11.5px; color: #999; margin-top: 6px; line-height: 1.5; }
+  .msg.ok { color: var(--good); }
+  .msg.err { color: var(--bad); }
+  .msg.busy { color: var(--ink-3); }
+  .hint { font-size: 11.5px; color: var(--ink-4); margin-top: 6px; line-height: 1.5; }
 
-  .search-results { max-height: 240px; overflow-y: auto; border: 1px solid #eee; border-radius: 8px; margin-top: 8px; }
-  .search-row { padding: 8px 11px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid #f4f4f5; display: flex; justify-content: space-between; gap: 10px; }
+  .search-results { max-height: 240px; overflow-y: auto; border: 1px solid var(--surface-3); border-radius: 10px; margin-top: 8px; }
+  .search-row { padding: 8px 11px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid var(--bg); display: flex; justify-content: space-between; gap: 10px; }
   .search-row:last-child { border-bottom: none; }
-  .search-row:hover { background: #f6f6ff; }
-  .muted { color: #999; }
+  .search-row:hover { background: var(--accent-soft); }
+  .muted { color: var(--ink-4); }
 
-  .preview-list { max-height: 300px; overflow-y: auto; border: 1px solid #eee; border-radius: 8px; margin-top: 10px; }
-  .preview-row { padding: 6px 11px; font-size: 12.5px; border-bottom: 1px solid #f4f4f5; display: flex; gap: 10px; align-items: center; }
+  .preview-list { max-height: 300px; overflow-y: auto; border: 1px solid var(--surface-3); border-radius: 10px; margin-top: 10px; }
+  .preview-row { padding: 6px 11px; font-size: 12.5px; border-bottom: 1px solid var(--bg); display: flex; gap: 10px; align-items: center; }
   .preview-row:last-child { border-bottom: none; }
-  .preview-summary { font-size: 12.5px; color: #555; margin-top: 10px; }
-  .tag { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: #eef0ff; color: #4650c4; }
-  .tag-new { background: #eaf6ef; color: #16794c; }
-  .tag-have { background: #f2f2f4; color: #888; }
+  .preview-summary { font-size: 12.5px; color: var(--ink-3); margin-top: 10px; }
+  .tag { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--link); }
+  .tag-new { background: var(--good-bg); color: var(--good); }
+  .tag-have { background: var(--surface-3); color: var(--ink-3); }
 
   .raw-box { margin-top: 10px; font-size: 11.5px; }
-  .raw-box summary { cursor: pointer; color: #666; }
-  .raw-box pre { margin-top: 8px; padding: 10px; background: #f6f6f8; border-radius: 8px;
-                 max-height: 260px; overflow: auto; font-size: 11px; line-height: 1.5; }
-  [data-theme="dark"] .raw-box pre { background: #202027; }
+  .raw-box summary { cursor: pointer; color: var(--ink-3); }
+  .raw-box pre { margin-top: 8px; padding: 10px; background: var(--surface-2); border-radius: 10px;
+                 max-height: 260px; overflow: auto; font-size: 12px; line-height: 1.5; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .chip { font-size: 11.5px; padding: 5px 10px; border: 1px solid #ddd; border-radius: 999px; background: #fff; cursor: pointer; user-select: none; }
-  .chip.on { background: #5865F2; color: #fff; border-color: #5865F2; }
+  .chip { font-size: 11.5px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; user-select: none; }
+  .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-  [data-theme="dark"] body { background: #17171b; color: #e8e8ea; }
-  [data-theme="dark"] .header { background: #1e1e24; border-bottom-color: #2c2c34; }
-  [data-theme="dark"] .header-title, [data-theme="dark"] .card-title, [data-theme="dark"] .stat-value { color: #e8e8ea; }
-  [data-theme="dark"] .card, [data-theme="dark"] .stat-card { background: #1e1e24; border-color: #2c2c34; }
-  [data-theme="dark"] .nav a, [data-theme="dark"] .nav-group-btn, [data-theme="dark"] .btn,
-  [data-theme="dark"] .theme-toggle, [data-theme="dark"] .chip { background: #24242b; border-color: #33333c; color: #c9c9d1; }
-  [data-theme="dark"] .nav-menu { background: #24242b; border-color: #33333c; }
-  [data-theme="dark"] .nav-menu a { color: #c9c9d1; }
-  [data-theme="dark"] input, [data-theme="dark"] select { background: #24242b; border-color: #33333c; color: #e8e8ea; }
-  [data-theme="dark"] .search-results, [data-theme="dark"] .preview-list { border-color: #2c2c34; }
-  [data-theme="dark"] .search-row, [data-theme="dark"] .preview-row { border-bottom-color: #26262d; }
-  [data-theme="dark"] .search-row:hover { background: #2a2a44; }
-  [data-theme="dark"] .chip.on { background: #5865F2; color: #fff; }
 </style>
 </head>
 <body>
 
-<div class="header">
-  <div>
-    <div class="header-title">Tracker Management</div>
-    <div class="header-sub">Stock the shared card catalogue and sealed product list</div>
-  </div>
-  <div class="nav">
-    <a href="/">Dashboard</a>
-    <a href="/map">Map</a>
-    <a href="/status">Status</a>
-    <a href="/monitor-alerts-setup">Monitor Alerts Setup</a>
-    <a href="/tips">Tips, Tricks, and Guide</a>
-    {% set can_view_network = is_admin or request.session.get('mod', False) or request.session.get('all_mods', False) %}
-    {% if can_view_network %}
-    <div class="nav-group">
-      <button class="nav-group-btn active" onclick="toggleNavGroup(event)" aria-haspopup="true" aria-expanded="false">Admin Tools<span class="nav-caret">&#9662;</span></button>
-      <div class="nav-menu">
-        {% if is_admin %}<a href="/admin">Visitor Log</a>{% endif %}
-        {% if is_admin %}<a href="/admin/traffic">Traffic</a>{% endif %}
-        {% if is_admin %}<a href="/contributors">Contributors</a>{% endif %}
-        <a href="/invite-network">Network</a>
-        <a href="/tracker-admin" class="active">Tracker Management</a>
-        {% if request.session.get('mod', False) %}<a href="/auto-delete-rules">Auto-Delete Rules</a>{% endif %}
-      </div>
-    </div>
-    {% endif %}
-    {% if is_admin %}<a href="/raffle-wheel">Raffle</a>{% endif %}
-    <div class="nav-group">
-      <button class="nav-group-btn" onclick="toggleNavGroup(event)" aria-haspopup="true" aria-expanded="false">Nexus Playground<span class="nav-caret">&#9662;</span></button>
-      <div class="nav-menu">
-        <a href="/portfolios">Portfolios</a>
-        <a href="/card-tracker">Tracker</a>
-        <a href="/weekly">This week</a>
-        <a href="/grading-calculator">Grading Calculator</a>
-        <a href="/catalog">Catalog</a>
-        {% if request.session.get('inventory_access', False) %}<a href="/inventory">Inventory</a>{% endif %}
-      </div>
-    </div>
-    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Dark mode">🌙</button>
-    <a href="/logout">Log out</a>
-  </div>
+{% set active = 'tracker_admin' %}
+{% include "_nav.html" %}
+<div class="rm-pagehead">
+  <h1>Tracker management</h1>
+  <p>Stock the shared card catalogue and sealed product list</p>
 </div>
 
 <div class="main">
@@ -226,7 +178,7 @@
     <div class="preview-list" id="impList" style="display:none;"></div>
     <div class="row" id="impActions" style="display:none;margin-top:12px;">
       <div><button class="btn btn-primary" id="impRunBtn" onclick="importRun()" disabled>Import selected</button></div>
-      <div style="font-size:12px;color:#666;padding-bottom:8px;">
+      <div style="font-size:13px;color:var(--ink-3);padding-bottom:8px;">
         <label style="display:inline;"><input type="checkbox" id="impSelectAll" checked onchange="impToggleAll(this.checked)"> Select all new</label>
       </div>
     </div>
@@ -234,7 +186,7 @@
 
     {% if is_admin %}
     <details style="margin-top:14px;">
-      <summary style="font-size:12.5px;color:#666;cursor:pointer;">Back-stock the card catalogue</summary>
+      <summary style="font-size:12.5px;color:var(--ink-3);cursor:pointer;">Back-stock the card catalogue</summary>
       <div style="margin-top:12px;">
         <div class="row">
           <div><button class="btn" id="stockAllBtn" onclick="stockAllSets('next')">Stock every set not cached yet</button></div>
@@ -277,7 +229,7 @@
     <div class="msg" id="sealedMsg" role="status" aria-live="polite"></div>
 
     <details style="margin-top:14px;">
-      <summary style="font-size:12.5px;color:#666;cursor:pointer;">Bulk and clean-up</summary>
+      <summary style="font-size:12.5px;color:var(--ink-3);cursor:pointer;">Bulk and clean-up</summary>
       <div style="margin-top:12px;">
         <div class="row">
           <div class="field" style="flex:0 0 150px;">
@@ -296,7 +248,7 @@
         </div>
 
         {% if is_admin %}
-        <div style="margin-top:16px;padding-top:14px;border-top:1px solid #eee;">
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--surface-3);">
           <div style="font-size:12.5px;font-weight:600;margin-bottom:4px;">Delete sealed product</div>
           <div class="hint" style="margin-top:0;">
             Removing a product that someone holds also removes it from their portfolio.
@@ -331,13 +283,6 @@ function toggleNavGroup(e) {
 document.addEventListener("click", () => {
   document.querySelectorAll(".nav-group").forEach(g => g.classList.remove("open"));
 });
-function toggleTheme() {
-  const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-  const next = cur === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", next);
-  try { localStorage.setItem("theme", next); } catch (e) {}
-  document.getElementById("themeToggle").textContent = next === "dark" ? "☀️" : "🌙";
-}
 function esc(s) {
   return String(s === null || s === undefined ? "" : s)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -693,7 +638,7 @@ async function previewSealed() {
       if (data.raw_count && !(data.products || []).length && data.sample_raw) {
         list.innerHTML = '<div class="preview-row muted" style="display:block;">' +
           "The API returned " + data.raw_count + " record(s) but none could be read. " +
-          "First record:<br><code style='font-size:11px;'>" +
+          "First record:<br><code style='font-size:12px;'>" +
           esc(JSON.stringify(data.sample_raw).slice(0, 400)) + "</code></div>";
         list.style.display = "block";
       }
@@ -1036,9 +981,6 @@ async function loadSealedSets() {
 }
 
 (function init() {
-  if (document.documentElement.getAttribute("data-theme") === "dark") {
-    document.getElementById("themeToggle").textContent = "☀️";
-  }
   loadStats();
   onImportGameChange();
   loadSealedSets();

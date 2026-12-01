@@ -25,202 +25,145 @@
 <meta name="twitter:title" content="{{ og_title }}">
 <meta name="twitter:description" content="{{ og_description }}">
 <meta name="twitter:image" content="{{ base_url }}/static/brand/og-banner.png">
-<meta name="theme-color" content="#111021">
+<meta name="theme-color" content="#F6F3EA">
+<script>try{var __t=localStorage.getItem('theme');if(localStorage.getItem('themeAuto')==='1'){var __h=new Date().getHours();__t=__h>=5&&__h<10?'morning':(__h>=10&&__h<18?'light':'dark');}if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
+{% include "_head.html" %}
 
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #111021;
-    color: #e8e6f5;
-    min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    padding: 24px;
-    /* Echoes the soft radial glow behind the mark in the brand assets. */
-    background-image:
-      radial-gradient(ellipse at 50% 30%, rgba(124,109,225,.16), transparent 60%),
-      radial-gradient(ellipse at 50% 100%, rgba(88,101,242,.10), transparent 55%);
-  }
-  .wrap { width: 100%; max-width: 560px; text-align: center; }
-  .banner { width: 100%; height: auto; max-width: 520px; margin: 0 auto 28px; display: block; }
-  .lede { font-size: 15px; line-height: 1.65; color: #b9b4d4; margin-bottom: 30px; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-    background: #5865F2; color: #fff; text-decoration: none;
-    font-size: 15px; font-weight: 600;
-    padding: 13px 26px; border-radius: 10px;
-    transition: background .15s ease;
-  }
-  .btn:hover { background: #4752d4; }
-  .btn svg { flex-shrink: 0; }
-  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn-outline {
-    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-    background: transparent; color: #cfc9ea; text-decoration: none;
-    font-size: 15px; font-weight: 600;
-    padding: 12px 25px; border-radius: 10px; border: 1px solid #3a3560;
-    transition: border-color .15s ease, color .15s ease;
-  }
-  .btn-outline:hover { border-color: #7c6de1; color: #fff; }
-  .signin-note { margin-top: 18px; }
-  .signin-note a { color: #8b85ad; font-size: 13px; text-decoration: underline; }
-  .signin-note a:hover { color: #cfc9ea; }
-  .note { font-size: 12px; color: #6f6a8f; margin-top: 20px; line-height: 1.6; }
-  .feat { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap;
-          margin: 32px auto 0; padding-top: 26px; border-top: 1px solid #241f3d; }
-  .feat div { font-size: 12px; color: #8b85ad; letter-spacing: .06em; text-transform: uppercase; }
-  @media (max-width: 520px) {
-    .lede { font-size: 14px; }
-    .feat { gap: 16px; }
-  }
-  .tiers { margin-top: 32px; padding-top: 26px; border-top: 1px solid #241f3d; text-align: left; }
-  .tiers-title { font-size: 12px; color: #8b85ad; letter-spacing: .06em; text-transform: uppercase;
-                 text-align: center; margin-bottom: 16px; }
-  .tier-groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: stretch; }
-  .tier-group {
-    background: rgba(88,101,242,.05); border: 1px solid #241f3d; border-radius: 14px;
-    padding: 14px; display: flex; flex-direction: column; gap: 10px;
-  }
-  .tier-group-label { font-size: 11px; color: #8b85ad; letter-spacing: .06em; text-transform: uppercase;
-                       padding: 0 2px; }
-  .tier-card { background: #1a1830; border: 1px solid #2a254a; border-radius: 12px; padding: 14px 16px;
-               flex: 1; }
-  .tier-card-highlight { border-color: #5865F2; }
-  .tier-name { font-size: 13.5px; font-weight: 600; color: #fff; margin-bottom: 6px;
-               display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .tier-name a { color: #a5b4fc; }
-  .tier-desc { font-size: 12px; color: #9791b8; line-height: 1.55; }
-  .tier-desc a { color: #a5b4fc; }
-  .tier-list { list-style: none; margin-top: 8px; }
-  .tier-list li { font-size: 12px; color: #9791b8; line-height: 1.55; padding-left: 14px; position: relative; }
-  .tier-list li::before { content: "\2013"; position: absolute; left: 0; color: #6f6a8f; }
-  .soon-badge { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
-                color: #b9b4d4; background: #241f3d; border-radius: 6px; padding: 2px 7px; }
-  /* The membership CTA sits below the Discord/Guest row: it's the paid path,
-     not the default one, so it reads as an alternative rather than competing
-     with the community's own sign-in. */
-  .btn-sub { background: #7c6de1; }
-  .btn-sub:hover { background: #6a59d4; }
-  .sub-note { font-size: 12px; color: #9791b8; line-height: 1.6;
-              margin: 10px auto 0; max-width: 430px; }
-  .tier-prices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .tier-price { font-size: 11px; color: #cfc9ea; background: #241f3d;
-                border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
-  .tier-cta { display: inline-block; margin-top: 12px; font-size: 12.5px;
-              font-weight: 600; color: #b9a9ff; text-decoration: none; }
-  .tier-cta:hover { color: #fff; }
-  @media (max-width: 520px) {
-    .tier-groups { grid-template-columns: 1fr; }
-  }
+  .rm-public .note { max-width: 40em; margin-top: 18px; }
+  .rm-public .signin-note { margin-top: 14px; font-size: 15px; color: var(--ink-2); }
+  .rm-public .signin-note a, .rm-tier a { color: var(--link); font-weight: 700; }
+  .rm-public .sub-note { font-size: 14px; color: var(--ink-3); margin: 8px 0 0; }
+  .rm-public .btn-outline { margin-top: 0; }
+  .rm-public .btn-sub { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .rm-public .btn-sub:hover { background: var(--hl); }
+  .rm-tier-cta { display: inline-block; margin-top: 10px; font-weight: 800; color: var(--link); text-decoration: none; }
+  .rm-feat { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .rm-feat span { font-size: 13px; font-weight: 800; padding: 4px 11px; border-radius: 8px; background: var(--surface-3); color: var(--ink-2); }
 </style>
 </head>
-<body>
-  <div class="wrap">
-    <img class="banner" src="/static/brand/banner.png"
-         alt="Nexus Card Co — restocks, analytics, community">
+<body class="rm-public">
+{% include "_pubbar.html" %}
+  <main>
+    <section class="rm-hero">
+      <div class="rm-hero-text">
+        <h1>Know when the shelves fill up.</h1>
+        <p class="lede">
+          Historical restock data, store maps, card prices and analytics for the
+          TCG community, built around our Discord server.
+        </p>
 
-    <p class="lede">
-      Historical restock data, store maps, card prices and analytics for the
-      TCG community, built around our Discord server.
-    </p>
+        <div class="rm-btnrow">
+          <a class="btn" href="/login">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.02.06.03.09.02 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/>
+            </svg>
+            Sign in with Discord
+          </a>
+          <a class="btn-outline" href="/guest">Continue as Guest</a>
+        </div>
 
-    <div class="btn-row">
-      <a class="btn" href="/login">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.02.06.03.09.02 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/>
-        </svg>
-        Sign in with Discord
-      </a>
-      <a class="btn-outline" href="/guest">Continue as Guest</a>
-    </div>
+        {% if subscriptions_open %}
+          <div class="rm-btnrow" style="margin-top:12px;">
+            <a class="btn btn-sub" href="/signin">
+              {% if trial_days %}Start a {{ trial_days }}-day free trial{% else %}Get a membership{% endif %}
+            </a>
+          </div>
+          <p class="sub-note">
+            No Discord needed &mdash; unlocks the Card Catalog, scanner and Card Tracker in full.
+            {% if cheapest_text %}From {{ cheapest_text }}.{% endif %}
+          </p>
+        {% endif %}
 
-    {% if subscriptions_open %}
-      <div class="btn-row" style="margin-top:12px;">
-        <a class="btn btn-sub" href="/signin">
-          {% if trial_days %}Start a {{ trial_days }}-day free trial{% else %}Get a membership{% endif %}
-        </a>
+        <p class="signin-note">
+          Already a member? <a href="/signin">Sign in with your email</a>
+        </p>
       </div>
-      <p class="sub-note">
-        No Discord needed &mdash; unlocks the Card Catalog, scanner and Card Tracker in full.
-        {% if cheapest_text %}From {{ cheapest_text }}.{% endif %}
+
+      <div class="rm-hero-map" aria-hidden="true">
+        <div class="rm-map rm-frame">
+          <div class="rm-map-water" style="left:80%;top:0;width:9%;height:62%;border-radius:0 0 40% 40%"></div>
+          <div class="rm-map-water" style="left:62%;top:78%;width:40%;height:30%;border-radius:50% 0 0 0"></div>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path class="rm-road" d="M70 18 L58 34 L38 44 L34 72 L72 84 M58 34 L34 72" fill="none" stroke-width="1.6" stroke-dasharray="3 2" vector-effect="non-scaling-stroke" style="stroke-width:5px"/>
+          </svg>
+          <div class="rm-town" style="left:70%;top:18%;background:var(--md)"><b>Maryland</b></div>
+          <div class="rm-town" style="left:57%;top:36%;background:var(--dc)"><b>DC</b></div>
+          <div class="rm-town" style="left:30%;top:42%;background:var(--nova)"><b>NOVA</b></div>
+          <div class="rm-town" style="left:30%;top:74%;background:var(--rva)"><b>RVA</b></div>
+          <div class="rm-town" style="left:70%;top:82%;background:var(--tide)"><b>Tidewater</b></div>
+        </div>
+        <div class="rm-feat"><span>Restocks</span><span>Analytics</span><span>Community</span></div>
+      </div>
+    </section>
+
+    <section class="rm-section">
+      <p class="note" style="margin-top:0">
+        Sign in with Discord for the full dashboard &mdash; you'll need the community role
+        in the Discord server. Continuing as a guest skips that and opens straight into
+        Nexus Playground: the Grading Calculator, the Card Catalog, and a read-only
+        Card Tracker sample &mdash; no account needed.
       </p>
-    {% endif %}
+    </section>
 
-    <div class="feat">
-      <div>Restocks</div>
-      <div>Analytics</div>
-      <div>Community</div>
-    </div>
-
-    <p class="note">
-      Sign in with Discord for the full dashboard &mdash; you'll need the community role
-      in the Discord server. Continuing as a guest skips that and opens straight into
-      Nexus Playground: the Grading Calculator, the Card Catalog, and a read-only
-      Card Tracker sample &mdash; no account needed.
-    </p>
-
-    <p class="signin-note">
-      Already a member? <a href="/signin">Sign in with your email</a>
-    </p>
-
-    <div class="tiers">
-      <div class="tiers-title">Access tiers</div>
-      <div class="tier-groups">
-        <div class="tier-group">
-          <div class="tier-group-label">In the Discord server</div>
-          <div class="tier-card">
-            <div class="tier-name">No premium role yet</div>
-            <div class="tier-desc">
+    <section class="rm-section">
+      <h2>Access tiers</h2>
+      <div class="rm-tiers">
+        <div class="rm-tier-col">
+          <h3>In the Discord server</h3>
+          <div class="rm-tier">
+            <div class="rm-tier-name">No premium role yet</div>
+            <div class="rm-tier-desc">
               Join the <a href="{{ discord_invite_url }}" target="_blank" rel="noopener">community Discord</a>.
               <strong>Until you pick up a premium role, you're restricted the same as a guest with no account at all:</strong>
             </div>
-            <ul class="tier-list">
+            <ul>
               <li>Card Catalog: newest {{ guest_catalog_visible_sets }} Pokémon sets and {{ guest_riftbound_visible_sets }} Riftbound sets only, no manual price refresh</li>
             </ul>
           </div>
-          <div class="tier-card tier-card-highlight">
-            <div class="tier-name">Intel or Monitor role</div>
-            <div class="tier-desc">
+          <div class="rm-tier hl">
+            <div class="rm-tier-name">Intel or Monitor role</div>
+            <div class="rm-tier-desc">
               <a href="{{ upgrade_url }}" target="_blank" rel="noopener">Upgrade here</a>. Removes every restriction above and
               unlocks the full restock dashboard, store maps, and analytics.
             </div>
           </div>
         </div>
-        <div class="tier-group">
-          <div class="tier-group-label">Without Discord</div>
-          <div class="tier-card">
-            <div class="tier-name">Guest</div>
-            <div class="tier-desc">No Discord account needed &mdash; same restricted access as a no-role Discord member:</div>
-            <ul class="tier-list">
+        <div class="rm-tier-col">
+          <h3>Without Discord</h3>
+          <div class="rm-tier">
+            <div class="rm-tier-name">Guest</div>
+            <div class="rm-tier-desc">No Discord account needed &mdash; same restricted access as a no-role Discord member:</div>
+            <ul>
               <li>Card Catalog: newest {{ guest_catalog_visible_sets }} Pokémon sets and {{ guest_riftbound_visible_sets }} Riftbound sets only, no manual price refresh</li>
             </ul>
           </div>
           {% if subscriptions_open %}
-          <div class="tier-card tier-card-highlight">
-            <div class="tier-name">Membership{% if trial_days %} <span class="soon-badge">{{ trial_days }}-day free trial</span>{% endif %}</div>
-            <div class="tier-desc">
+          <div class="rm-tier hl">
+            <div class="rm-tier-name">Membership{% if trial_days %} <span class="rm-badge">{{ trial_days }}-day free trial</span>{% endif %}</div>
+            <div class="rm-tier-desc">
               A standalone account, no Discord required. Everything unlocked:
             </div>
-            <ul class="tier-list">
+            <ul>
               <li>Card Catalog: every set, English and Japanese, with manual price refresh</li>
               <li>Scanner and grading calculator, no daily limit</li>
               <li>Card Tracker: your own portfolio of up to {{ max_portfolio_cards }} cards</li>
             </ul>
             {% if plans %}
-              <div class="tier-prices">
+              <div class="rm-tier-prices">
                 {% for plan in plans %}
-                  <span class="tier-price">{{ plan.label }}{% if plan.price_text %} &middot; {{ plan.price_text }}{% endif %}</span>
+                  <span class="rm-tier-price">{{ plan.label }}{% if plan.price_text %} &middot; {{ plan.price_text }}{% endif %}</span>
                 {% endfor %}
               </div>
             {% endif %}
-            <a class="tier-cta" href="/signin">
+            <a class="rm-tier-cta" href="/signin">
               {% if trial_days %}Start your free trial{% else %}Get a membership{% endif %} &rarr;
             </a>
           </div>
           {% endif %}
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 </body>
 </html>

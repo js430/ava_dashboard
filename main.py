@@ -1200,6 +1200,19 @@ def _guest_scan_take(ip: str) -> tuple[bool, str]:
     _guest_scan_global_count[1] += 1
     return True, ""
 
+
+def _guest_scans_left(ip: str) -> int:
+    """How many guest scans `ip` has left today, for the page's meter. Read
+    only — never takes a scan. The smaller of the per-IP and global
+    allowances, so the meter reads 0 when either cap would refuse the next
+    scan. Display only: _guest_scan_take is still the actual gate."""
+    today = datetime.utcnow().date().isoformat()
+    day, count = _guest_scan_counts.get(ip, (today, 0))
+    per_ip_left = GUEST_SCAN_DAILY_LIMIT - (count if day == today else 0)
+    global_used = _guest_scan_global_count[1] if _guest_scan_global_count[0] == today else 0
+    global_left = GUEST_SCAN_GLOBAL_DAILY_LIMIT - global_used
+    return max(0, min(per_ip_left, global_left))
+
 # ---- OAuth state helpers (stateless HMAC — no session cookie required) ----
 # This avoids browser SameSite/ITP issues where the session cookie is not sent
 # after a cross-site OAuth redirect round-trip.
@@ -5908,9 +5921,14 @@ async def grading_calculator_page(request: Request):
             request, title="Grading Calculator — Nexus Card Co",
             description="Estimate a card's graded value across PSA, BGS, CGC, and more. "
                         "Sign in with Discord or continue as a guest to use it.")
+    viewer = await _viewer_context(request, user, allow_account=True)
     return templates.TemplateResponse(request, "grading_calculator.html", {
         "request": request,
-        **await _viewer_context(request, user, allow_account=True),
+        **viewer,
+        # Guest-tier scan allowance for the meter on the page (guests and
+        # demo accounts — the same sessions the scan API meters).
+        "guest_scan_daily_limit": GUEST_SCAN_DAILY_LIMIT,
+        "guest_scans_left": _guest_scans_left(get_real_ip(request)) if viewer.get("is_guest") else None,
         "sources": price_sources.configured_sources(),
         "grade_labels": price_sources.GRADE_LABELS,
         "grade_levels": price_sources.GRADE_LEVEL,
@@ -9781,6 +9799,8 @@ async def api_grading_scan(request: Request, user=Depends(get_current_user_or_gu
         "is_manga": bool(parsed.get("is_manga", False)),
         "is_alt_art": bool(parsed.get("is_alt_art", False)),
         "promo_stamp": parsed.get("promo_stamp") or None,
+        # Guests only: what the page's scans-left meter should now read.
+        **({"scans_left": _guest_scans_left(get_real_ip(request))} if user.get("guest") else {}),
     }, headers={"Cache-Control": "no-store"})
 
 

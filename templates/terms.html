@@ -4,34 +4,35 @@
 <meta charset="UTF-8">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/icon-180.png">
-<script>try{var __t=localStorage.getItem('theme');if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
+<script>try{var __t=localStorage.getItem('theme');if(localStorage.getItem('themeAuto')==='1'){var __h=new Date().getHours();__t=__h>=5&&__h<10?'morning':(__h>=10&&__h<18?'light':'dark');}if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Terms of Use — Restock Dashboard</title>
+{% include "_head.html" %}
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f4f5; color: #111; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-  .card { background: #fff; border: 1px solid #e4e4e7; border-radius: 14px; max-width: 680px; width: 100%; padding: 36px 40px; }
-  h1 { font-size: 20px; font-weight: 700; color: #111; margin-bottom: 6px; }
-  .subtitle { font-size: 12px; color: #888; margin-bottom: 28px; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; max-width: 680px; width: 100%; padding: 36px 40px; }
+  h1 { font-size: 20px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .subtitle { font-size: 13px; color: var(--ink-3); margin-bottom: 28px; }
   .section { margin-bottom: 20px; }
-  .section h2 { font-size: 12px; font-weight: 700; color: #111; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
-  .section p { font-size: 12px; color: #444; line-height: 1.7; }
-  .section ul { font-size: 12px; color: #444; line-height: 1.7; padding-left: 18px; margin-top: 6px; }
+  .section h2 { font-size: 13px; font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .section p { font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+  .section ul { font-size: 13px; color: var(--ink-2); line-height: 1.7; padding-left: 18px; margin-top: 6px; }
   .section ul li { margin-bottom: 4px; }
-  .divider { height: 1px; background: #f0f0f0; margin: 20px 0; }
-  .accept-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid #e4e4e7; }
+  .divider { height: 1px; background: var(--surface-3); margin: 20px 0; }
+  .accept-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
   .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; cursor: pointer; }
-  .checkbox-row input[type=checkbox] { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; cursor: pointer; accent-color: #5865F2; }
-  .checkbox-label { font-size: 12px; color: #333; line-height: 1.5; }
-  .checkbox-label a { color: #5865F2; text-decoration: none; }
+  .checkbox-row input[type=checkbox] { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  .checkbox-label { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+  .checkbox-label a { color: var(--link); text-decoration: none; }
   .checkbox-label a:hover { text-decoration: underline; }
   .btn-row { display: flex; gap: 10px; }
-  .btn-accept { flex: 1; height: 40px; background: #5865F2; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; opacity: 0.4; transition: opacity 0.15s, background 0.15s; }
+  .btn-accept { flex: 1; height: 40px; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; opacity: 0.4; transition: opacity 0.15s, background 0.15s; }
   .btn-accept.enabled { opacity: 1; }
   .btn-accept.enabled:hover { background: #4752c4; }
-  .btn-decline { height: 40px; padding: 0 20px; background: #fff; color: #888; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; cursor: pointer; text-decoration: none; display: flex; align-items: center; }
-  .btn-decline:hover { background: #f4f4f5; }
-  .highlight-box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 12px 14px; margin-bottom: 20px; font-size: 12px; color: #5d4037; line-height: 1.6; }
+  .btn-decline { height: 40px; padding: 0 20px; background: var(--surface); color: var(--ink-3); border: 1px solid var(--line); border-radius: 10px; font-size: 14px; cursor: pointer; text-decoration: none; display: flex; align-items: center; }
+  .btn-decline:hover { background: var(--bg); }
+  .highlight-box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 10px; padding: 12px 14px; margin-bottom: 20px; font-size: 13px; color: #5d4037; line-height: 1.6; }
   .highlight-box strong { font-weight: 600; }
 
   @media (max-width: 640px) {
@@ -42,29 +43,17 @@
     .btn-accept, .btn-decline { width: 100%; justify-content: center; }
   }
   /* ── Theme toggle ── */
-  .theme-toggle { display: none; position: fixed; top: 12px; right: 12px; font-size: 16px; background: #f4f4f5; border: 1px solid #ddd; border-radius: 6px; padding: 4px 8px; cursor: pointer; line-height: 1; transition: background 0.15s; z-index: 100; }
-  .theme-toggle:hover { background: #e8e8ea; }
+  .theme-toggle { display: none; position: fixed; top: 12px; right: 12px; font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; line-height: 1; transition: background 0.15s; z-index: 100; }
+  .theme-toggle:hover { background: var(--surface-3); }
   /* ── Dark mode ── */
-  html[data-theme="dark"] { color-scheme: dark; }
-  html[data-theme="dark"] body { background: #111113; color: #f0f0f0; }
-  html[data-theme="dark"] .card { background: #1c1c1f; border-color: #303033; }
-  html[data-theme="dark"] h1 { color: #f0f0f0; }
-  html[data-theme="dark"] .section h2 { color: #f0f0f0; }
-  html[data-theme="dark"] .section p, html[data-theme="dark"] .section ul { color: #ccc; }
-  html[data-theme="dark"] .divider { background: #303033; }
-  html[data-theme="dark"] .accept-block { border-top-color: #303033; }
-  html[data-theme="dark"] .checkbox-label { color: #ccc; }
-  html[data-theme="dark"] .highlight-box { background: #2a2209; border-color: #6b5a0a; color: #d4b96a; }
-  html[data-theme="dark"] .btn-accept { background: #5865F2; }
-  html[data-theme="dark"] .btn-decline { background: #252528; border-color: #383838; color: #888; }
-  html[data-theme="dark"] .btn-decline:hover { background: #2e2e32; }
-  html[data-theme="dark"] .theme-toggle { background: #252528; border-color: #383838; color: #e0e0e0; }
-  html[data-theme="dark"] .theme-toggle:hover { background: #2e2e32; }
 </style>
 <script src="/static/csrf.js"></script>
 </head>
 <body>
-<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Dark mode">🌙</button>
+<button type="button" class="rm-btn-quiet rm-theme" style="position:fixed;top:12px;right:12px;z-index:100" id="themeToggle" onclick="toggleTheme()" aria-label="Switch to night mode">
+        <span class="rm-day"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="rm-label">Day</span></span>
+        <span class="rm-night"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="rm-label">Night</span></span>
+      </button>
 <div class="card">
 
   <h1>Terms of Use &amp; Privacy Notice</h1>
@@ -268,7 +257,7 @@ async function acceptTerms(){
     toggleAccept();
   }
 }
-(function(){var btn=document.getElementById('themeToggle');function upd(){if(!btn)return;var d=document.documentElement.getAttribute('data-theme')==='dark';btn.textContent=d?'☀️':'🌙';btn.title=d?'Light mode':'Dark mode';}window.toggleTheme=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';var n=d?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('theme',n);upd();};upd();})();
+
 </script>
 </body>
 </html>

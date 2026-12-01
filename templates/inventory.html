@@ -4,19 +4,20 @@
 <meta charset="UTF-8">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/icon-180.png">
-<script>try{var __t=localStorage.getItem('theme');if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
+<script>try{var __t=localStorage.getItem('theme');if(localStorage.getItem('themeAuto')==='1'){var __h=new Date().getHours();__t=__h>=5&&__h<10?'morning':(__h>=10&&__h<18?'light':'dark');}if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inventory — Restock Dashboard</title>
+{% include "_head.html" %}
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f4f5; color: #111; min-height: 100vh; }
-  .header { background: #fff; border-bottom: 1px solid #e4e4e7; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); min-height: 100vh; }
+  .header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .header-title { font-size: 16px; font-weight: 600; }
-  .header-sub { font-size: 12px; color: #999; margin-top: 1px; }
+  .header-sub { font-size: 13px; color: var(--ink-4); margin-top: 1px; }
   .nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .nav a { font-size: 12px; color: #555; text-decoration: none; padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; white-space: nowrap; }
-  .nav a:hover { background: #f4f4f5; }
-  .theme-toggle { font-size: 16px; background: #f4f4f5; border: 1px solid #ddd; border-radius: 6px; padding: 4px 8px; cursor: pointer; line-height: 1; }
+  .nav a { font-size: 13px; color: var(--ink-3); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); white-space: nowrap; }
+  .nav a:hover { background: var(--bg); }
+  .theme-toggle { font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; line-height: 1; }
 
   .main { padding: 14px; max-width: 900px; margin: 0 auto; }
 
@@ -24,128 +25,102 @@
      storage room, so everything stays on one screen instead of routing
      between pages. Tap targets sized for a thumb, not a cursor. */
   .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .tab { flex: 0 0 auto; font-size: 14px; font-weight: 600; color: #555; background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 12px 16px; cursor: pointer; white-space: nowrap; }
-  .tab.active { background: #5865F2; color: #fff; border-color: #5865F2; }
-  .badge { display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 9px; background: rgba(0,0,0,.12); font-size: 11px; margin-left: 5px; }
+  .tab { flex: 0 0 auto; font-size: 14px; font-weight: 600; color: var(--ink-3); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; cursor: pointer; white-space: nowrap; }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .badge { display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 9px; background: rgba(0,0,0,.12); font-size: 12px; margin-left: 5px; }
   .tab.active .badge { background: rgba(255,255,255,.25); }
 
   .panel { display: none; }
   .panel.active { display: block; }
 
-  .card { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
-  .card-head { padding: 12px 14px; border-bottom: 1px solid #e4e4e7; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+  .card-head { padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .card-body { padding: 14px; }
-  .sub { font-size: 12px; color: #888; }
-  .hint { font-size: 12px; color: #aaa; line-height: 1.5; }
+  .sub { font-size: 13px; color: var(--ink-3); }
+  .hint { font-size: 13px; color: var(--ink-4); line-height: 1.5; }
 
   /* ── Zones / bins ── */
   .zone-block { margin-bottom: 18px; }
-  .zone-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #666; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-  .zone-note { font-size: 11px; color: #aaa; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .zone-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .zone-note { font-size: 12px; color: var(--ink-4); font-weight: 400; text-transform: none; letter-spacing: 0; }
   .bin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-  .bin { border: 1px solid #ddd; border-radius: 10px; padding: 10px 8px; text-align: center; background: #fafafa; }
+  .bin { border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px; text-align: center; background: var(--surface-2); }
   .bin-code { font-size: 13px; font-weight: 700; }
-  .bin-fill { font-size: 12px; color: #888; margin-top: 3px; }
-  .bin-bar { height: 5px; border-radius: 3px; background: #e4e4e7; margin-top: 6px; overflow: hidden; }
-  .bin-bar-fill { height: 100%; background: #16a34a; }
-  .bin.full { border-color: #f59e0b; background: #fffbeb; }
-  .bin.full .bin-bar-fill { background: #f59e0b; }
+  .bin-fill { font-size: 13px; color: var(--ink-3); margin-top: 3px; }
+  .bin-bar { height: 5px; border-radius: 3px; background: var(--line); margin-top: 6px; overflow: hidden; }
+  .bin-bar-fill { height: 100%; background: var(--good-solid); }
+  .bin.full { border-color: var(--warn-solid); background: var(--warn-bg); }
+  .bin.full .bin-bar-fill { background: var(--warn-solid); }
 
   /* ── Buttons / inputs, oversized on purpose ── */
-  .btn { font-size: 14px; font-weight: 600; height: 44px; padding: 0 18px; border: none; border-radius: 10px; background: #5865F2; color: #fff; cursor: pointer; }
+  .btn { font-size: 14px; font-weight: 600; height: 44px; padding: 0 18px; border: none; border-radius: 14px; background: var(--accent); color: #fff; cursor: pointer; }
   .btn:disabled { opacity: .55; cursor: not-allowed; }
-  .btn-plain { background: #fff; color: #333; border: 1px solid #ddd; }
-  .btn-danger { background: #dc2626; }
+  .btn-plain { background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); }
+  .btn-danger { background: var(--bad-solid); }
   .btn-sm { height: 36px; padding: 0 12px; font-size: 13px; }
   .btn-block { width: 100%; }
-  label.f-label { font-size: 12px; color: #888; margin-bottom: 5px; display: block; }
+  label.f-label { font-size: 13px; color: var(--ink-3); margin-bottom: 5px; display: block; }
   input[type=text], input[type=number], select, textarea {
-    width: 100%; font-size: 15px; height: 44px; padding: 0 12px; border: 1px solid #ddd;
-    border-radius: 10px; background: #fff; color: #111; font-family: inherit;
+    width: 100%; font-size: 15px; height: 44px; padding: 0 12px; border: 1px solid var(--line);
+    border-radius: 14px; background: var(--surface); color: var(--ink); font-family: inherit;
   }
   textarea { height: auto; padding: 10px 12px; min-height: 70px; resize: vertical; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid #5865F2; outline-offset: -1px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   .frow { margin-bottom: 12px; }
   .frow-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .frow-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
   .check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 0; }
-  .check-row input { width: auto; height: auto; accent-color: #5865F2; }
+  .check-row input { width: auto; height: auto; accent-color: var(--accent); }
 
   /* ── Zone picker (stow) ── */
   .zone-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 4px; }
-  .zone-pick button { text-align: left; border: 2px solid #ddd; border-radius: 12px; padding: 14px; background: #fff; cursor: pointer; }
-  .zone-pick button.chosen { border-color: #5865F2; background: #eef0ff; }
+  .zone-pick button { text-align: left; border: 2px solid var(--line); border-radius: 14px; padding: 14px; background: var(--surface); cursor: pointer; }
+  .zone-pick button.chosen { border-color: var(--accent); background: var(--accent-soft); }
   .zone-pick .zn { font-size: 14px; font-weight: 700; }
-  .zone-pick .zd { font-size: 12px; color: #888; margin-top: 3px; }
+  .zone-pick .zd { font-size: 13px; color: var(--ink-3); margin-top: 3px; }
 
   /* ── Card list ── */
   .clist { display: flex; flex-direction: column; gap: 8px; }
-  .crow { border: 1px solid #e4e4e7; border-radius: 10px; padding: 12px; display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+  .crow { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
   .crow-main { min-width: 0; }
   .crow-title { font-size: 14px; font-weight: 600; }
-  .crow-sub { font-size: 12px; color: #888; margin-top: 2px; }
-  .crow-bin { font-size: 12px; font-weight: 700; color: #5865F2; margin-top: 4px; }
-  .status-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
-  .st-available { background: #dcfce7; color: #166534; }
-  .st-listed { background: #dbeafe; color: #1e40af; }
-  .st-sold { background: #fef9c3; color: #854d0e; }
-  .st-picked { background: #ede9fe; color: #5b21b6; }
-  .st-shipped { background: #f3f4f6; color: #374151; }
-  .st-at_grader { background: #ffedd5; color: #9a3412; }
-  .st-on_consignment { background: #ffedd5; color: #9a3412; }
-  .st-returned { background: #fee2e2; color: #991b1b; }
-  .cantfind-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: #fee2e2; color: #991b1b; margin-left: 6px; }
+  .crow-sub { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+  .crow-bin { font-size: 13px; font-weight: 700; color: var(--link); margin-top: 4px; }
+  .status-chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .st-available { background: var(--good-bg); color: var(--good); }
+  .st-listed { background: var(--info-bg); color: var(--link); }
+  .st-sold { background: var(--warn-bg); color: var(--warn); }
+  .st-picked { background: var(--accent-soft); color: var(--link); }
+  .st-shipped { background: var(--bg); color: var(--ink-2); }
+  .st-at_grader { background: var(--warn-bg); color: var(--warn); }
+  .st-on_consignment { background: var(--warn-bg); color: var(--warn); }
+  .st-returned { background: var(--bad-bg); color: var(--bad); }
+  .cantfind-chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--bad-bg); color: var(--bad); margin-left: 6px; }
 
   /* ── Pick queue ── */
-  .pickgroup { border: 1px solid #e4e4e7; border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
-  .pickgroup-head { background: #eef0ff; padding: 10px 14px; font-size: 14px; font-weight: 700; color: #4752d4; display: flex; justify-content: space-between; align-items: center; }
-  .pickcard { padding: 12px 14px; border-top: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pickgroup { border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+  .pickgroup-head { background: var(--accent-soft); padding: 10px 14px; font-size: 14px; font-weight: 700; color: var(--link); display: flex; justify-content: space-between; align-items: center; }
+  .pickcard { padding: 12px 14px; border-top: 1px solid var(--surface-3); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .pickcard-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
   .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .filter-bar select, .filter-bar input { flex: 1; min-width: 140px; }
 
-  .empty { text-align: center; padding: 30px 14px; color: #999; font-size: 13px; }
-  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 8px; z-index: 999; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .empty { text-align: center; padding: 30px 14px; color: var(--ink-4); font-size: 13px; }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 10px; z-index: 999; opacity: 0; pointer-events: none; transition: opacity .2s; }
   .toast.show { opacity: 1; }
-  .toast.err { background: #dc2626; }
+  .toast.err { background: var(--bad-solid); }
 
-  html[data-theme="dark"] { color-scheme: dark; }
-  html[data-theme="dark"] body { background: #111113; color: #f0f0f0; }
-  html[data-theme="dark"] .header { background: #1c1c1f; border-bottom-color: #303033; }
-  html[data-theme="dark"] .nav a { background: #252528; border-color: #383838; color: #bbbbc5; }
-  html[data-theme="dark"] .theme-toggle { background: #252528; border-color: #383838; color: #e0e0e0; }
-  html[data-theme="dark"] .tab { background: #1c1c1f; border-color: #303033; color: #bbbbc5; }
-  html[data-theme="dark"] .tab.active { background: #5865F2; color: #fff; border-color: #5865F2; }
-  html[data-theme="dark"] .card { background: #1c1c1f; border-color: #303033; }
-  html[data-theme="dark"] .card-head { border-bottom-color: #303033; }
-  html[data-theme="dark"] .bin { background: #232326; border-color: #383838; }
-  html[data-theme="dark"] .bin.full { background: #2a2010; border-color: #f59e0b; }
-  html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: #252528; border-color: #383838; color: #f0f0f0; }
-  html[data-theme="dark"] .btn-plain { background: #252528; border-color: #383838; color: #e0e0e0; }
-  html[data-theme="dark"] .zone-pick button { background: #1c1c1f; border-color: #383838; }
-  html[data-theme="dark"] .zone-pick button.chosen { background: #23234a; border-color: #5865F2; }
-  html[data-theme="dark"] .crow { border-color: #303033; }
-  html[data-theme="dark"] .pickgroup { border-color: #303033; }
-  html[data-theme="dark"] .pickgroup-head { background: #23234a; }
-  html[data-theme="dark"] .pickcard { border-top-color: #2a2a2d; }
 </style>
 <script src="/static/csrf.js"></script>
 </head>
 <body>
 
-<div class="header">
-  <div>
-    <div class="header-title">Inventory</div>
-    <div class="header-sub">Stow, track, pick — sports card inventory</div>
-  </div>
-  <div class="nav">
-    <a href="/">Dashboard</a>
-    <a href="/monitor-alerts-setup">Monitor Alerts Setup</a>
-    <a href="/tips">Tips, Tricks, and Guide</a>
-    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Dark mode">&#127769;</button>
-    <a href="/logout">Log out</a>
-  </div>
+{% set active = 'inventory' %}
+{% include "_nav.html" %}
+<div class="rm-pagehead">
+  <h1>Inventory</h1>
+  <p>Stow, track, pick — sports card inventory</p>
 </div>
 
 <div class="main">
@@ -497,7 +472,7 @@ async function loadPickQueue(){
             </div>
             <div class="pickcard-actions">
               <button class="btn btn-sm" onclick="changeStatus(${c.id}, 'picked')">Picked</button>
-              <button class="btn btn-plain btn-sm btn-danger" style="color:#dc2626;border-color:#fca5a5"
+              <button class="btn btn-plain btn-sm btn-danger" style="color:var(--bad);border-color:#fca5a5"
                 onclick="cantFind(${c.id})">Can’t find</button>
             </div>
           </div>`;
@@ -553,22 +528,6 @@ async function loadNeedsLocation(){
   } catch(e){}
 })();
 
-(function(){
-  var btn = document.getElementById('themeToggle');
-  function upd(){
-    var d = document.documentElement.getAttribute('data-theme') === 'dark';
-    btn.textContent = d ? '☀️' : '🌙';
-    btn.title = d ? 'Light mode' : 'Dark mode';
-  }
-  window.toggleTheme = function(){
-    var d = document.documentElement.getAttribute('data-theme') === 'dark';
-    var n = d ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', n);
-    localStorage.setItem('theme', n);
-    upd();
-  };
-  upd();
-})();
 </script>
 </body>
 </html>

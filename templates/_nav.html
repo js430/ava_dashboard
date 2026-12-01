@@ -1,0 +1,157 @@
+{#- Region Map nav: the one navigation for every signed-in or guest page.
+    Set before including:  {% set active = 'catalog' %}  (see keys below)
+    Optional:              {% set nav_sample = true %}   on the /sample* demo pages
+    Reads the page's usual context (user_id, username, avatar, is_guest,
+    is_admin, is_mod, region_limited) and request.session; anything missing
+    counts as false, which matches what the old per-page navs did.
+
+    Who sees what (unchanged from the old navs):
+      member   = not is_guest            → full restock pages, Card prices, Staff if allowed
+      demo     = is_guest with a Discord id, or a /sample* page → sample restock pages
+      anon     = is_guest with no Discord id → Card prices only, plus Sign in
+    Staff links keep their exact old gates (is_admin / mod / all_mods / is_mod). -#}
+{%- set _s = request.session -%}
+{%- set _act = active|default('') -%}
+{%- set _sample = nav_sample|default(false) -%}
+{%- set _uid = user_id|default(none) -%}
+{%- set _guest = is_guest|default(false) -%}
+{%- set _admin = is_admin|default(false) -%}
+{%- set _mod = is_mod|default(false) -%}
+{%- set _anon = _guest and not _uid -%}
+{%- set _demo = (not _anon) and (_sample or (_guest and _uid)) -%}
+{%- set _member = not _guest and not _sample -%}
+{%- set _net = _admin or _s.get('mod', False) or _s.get('all_mods', False) -%}
+{%- set _staffok = _member and (_net or _admin or _mod) -%}
+
+{%- set prices = [] -%}
+{%- set _ = prices.append(('catalog', 'Catalog', '/catalog')) -%}
+{%- set _ = prices.append(('tracker', 'Card tracker', '/sample-card-tracker' if _sample else '/card-tracker')) -%}
+{%- set _ = prices.append(('weekly', 'This week', '/weekly')) -%}
+{%- if not _sample %}{% set _ = prices.append(('portfolios', 'Portfolios', '/portfolios')) %}{% endif -%}
+{%- set _ = prices.append(('grading', 'Grading calculator', '/grading-calculator')) -%}
+{%- if _s.get('inventory_access', False) and not _sample %}{% set _ = prices.append(('inventory', 'Inventory', '/inventory')) %}{% endif -%}
+
+{%- set staff = [] -%}
+{%- if _staffok -%}
+  {%- if _admin %}{% set _ = staff.append(('admin', 'Visitor log', '/admin')) %}{% endif -%}
+  {%- if _admin %}{% set _ = staff.append(('traffic', 'Traffic', '/admin/traffic')) %}{% endif -%}
+  {%- if _admin %}{% set _ = staff.append(('analytics', 'Analytics', '/analytics')) %}{% endif -%}
+  {%- if _admin %}{% set _ = staff.append(('contributors', 'Contributors', '/contributors')) %}{% endif -%}
+  {%- if _net %}{% set _ = staff.append(('network', 'Network', '/invite-network')) %}{% endif -%}
+  {%- if _net %}{% set _ = staff.append(('tracker_admin', 'Tracker management', '/tracker-admin')) %}{% endif -%}
+  {%- if _net and _s.get('mod', False) %}{% set _ = staff.append(('autodelete', 'Auto-delete rules', '/auto-delete-rules')) %}{% endif -%}
+  {%- if _admin %}{% set _ = staff.append(('raffle', 'Raffle', '/raffle-wheel')) %}{% endif -%}
+  {%- if _admin or _mod %}{% set _ = staff.append(('sample', 'Sample dashboard', '/sample')) %}{% endif -%}
+  {%- if _admin or _mod %}{% set _ = staff.append(('sample_map', 'Sample map', '/sample-map')) %}{% endif -%}
+  {%- if _admin or _mod %}{% set _ = staff.append(('sample_status', 'Sample status', '/sample-status')) %}{% endif -%}
+{%- endif -%}
+
+{%- set _pkeys = prices|map(attribute=0)|list -%}
+{%- set _skeys = staff|map(attribute=0)|list -%}
+{%- set _section = 'prices' if _act in _pkeys else ('staff' if _act in _skeys and not _sample else _act) -%}
+
+{%- set main = [] -%}
+{%- if _demo -%}
+  {%- set _ = main.append(('restocks', 'Restocks', '/sample')) -%}
+  {%- set _ = main.append(('map', 'Map', '/sample-map')) -%}
+  {%- set _ = main.append(('status', 'Store status', '/sample-status')) -%}
+  {%- if _uid %}{% set _ = main.append(('guide', 'Guide', '/tips')) %}{% endif -%}
+  {%- set _ = main.append(('prices', 'Card prices', '/catalog')) -%}
+{%- elif _member -%}
+  {%- set _ = main.append(('restocks', 'Restocks', '/')) -%}
+  {%- set _ = main.append(('map', 'Map', '/map')) -%}
+  {%- set _ = main.append(('status', 'Store status', '/status')) -%}
+  {%- if not region_limited|default(false) %}{% set _ = main.append(('alerts', 'Alerts setup', '/monitor-alerts-setup')) %}{% endif -%}
+  {%- if _uid %}{% set _ = main.append(('guide', 'Guide', '/tips')) %}{% endif -%}
+  {%- set _ = main.append(('prices', 'Card prices', '/catalog')) -%}
+  {%- if staff %}{% set _ = main.append(('staff', 'Staff', staff[0][2])) %}{% endif -%}
+{%- endif -%}
+
+{%- macro icon(k) -%}
+<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+{%- if k == 'restocks' -%}<rect x="3" y="3" width="6" height="6" rx="2"/><rect x="11" y="3" width="6" height="6" rx="2" fill="currentColor"/><rect x="3" y="11" width="6" height="6" rx="2" fill="currentColor"/><rect x="11" y="11" width="6" height="6" rx="2"/>
+{%- elif k == 'map' -%}<path d="M10 18s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="10" cy="8" r="2"/>
+{%- elif k == 'status' -%}<path d="M3 14l4-4 3 3 7-7"/>
+{%- elif k == 'prices' or k == 'catalog' -%}<rect x="5" y="2.5" width="10" height="15" rx="2"/><path d="M8 7h4"/>
+{%- elif k == 'tracker' -%}<path d="M3 16V4M3 16h14M6 12l3-3 3 2 4-5"/>
+{%- elif k == 'weekly' -%}<rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/>
+{%- elif k == 'grading' -%}<path d="M10 2.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.8l5-.7z"/>
+{%- else -%}<circle cx="5" cy="10" r="1.3" fill="currentColor"/><circle cx="10" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="10" r="1.3" fill="currentColor"/>
+{%- endif -%}
+</svg>
+{%- endmacro -%}
+
+<header class="rm-top">
+  <div class="rm-top-row">
+    <a class="rm-brand" href="{{ '/sample' if _demo else '/' }}">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect class="rm-mark-bg" x="1" y="1" width="28" height="28" rx="8"/><path class="rm-mark-path" d="M7 21l5-12 6 8 5-6" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="11" r="2.4" fill="#6BBF7A"/></svg>
+      <span>Nexus Card Co</span>
+    </a>
+    {% if main %}
+    <nav class="rm-route" aria-label="Sections">
+      <span class="rm-route-path" aria-hidden="true"></span>
+      {% for k, label, href in main %}
+      <a class="rm-stop{{ ' on' if k == _section }}{{ ' rm-staff' if k == 'staff' }}" href="{{ href }}"{% if k == _section %} aria-current="page"{% endif %}><i></i>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    <div class="rm-right">
+      <div class="rm-tod" id="themeToggle" role="group" aria-label="Look">
+        <button type="button" data-look="morning" aria-pressed="false" aria-label="Morning look" title="Morning look" onclick="rmSetTheme('morning')"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M3 12a7 7 0 0 1 14 0M1 12h18M10 2v2M3.5 5l1.4 1.4M16.5 5l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button type="button" data-look="light" aria-pressed="false" aria-label="Day look" title="Day look" onclick="rmSetTheme('light')"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        <button type="button" data-look="dark" aria-pressed="false" aria-label="Night look" title="Night look" onclick="rmSetTheme('dark')"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      </div>
+      {% if _anon %}
+      <a class="rm-btn-solid" href="/login">Sign in</a>
+      {% else %}
+      {% if username is defined and username %}<span class="rm-username">{{ username }}</span>{% endif %}
+      <span class="rm-avatar" aria-hidden="true">{% if avatar|default(none) and _uid %}<img src="https://cdn.discordapp.com/avatars/{{ _uid }}/{{ avatar }}.png" alt="">{% else %}{{ (username|default('?') or '?')[0]|upper }}{% endif %}</span>
+      <a class="rm-btn-quiet" href="/logout">Log out</a>
+      {% endif %}
+    </div>
+  </div>
+  {% if _section == 'prices' or _anon %}
+  <nav class="rm-tabs" aria-label="Card prices"><div class="rm-tabs-row">
+    {% for k, label, href in prices %}<a class="rm-tab{{ ' on' if k == _act }}" href="{{ href }}"{% if k == _act %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </div></nav>
+  {% elif _section == 'staff' %}
+  <nav class="rm-tabs" aria-label="Staff"><div class="rm-tabs-row">
+    {% for k, label, href in staff %}<a class="rm-tab{{ ' on' if k == _act }}" href="{{ href }}"{% if k == _act %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </div></nav>
+  {% endif %}
+</header>
+
+<nav class="rm-bottom" aria-label="Sections">
+  {% if _anon %}
+    {% for k, label, href in prices if k in ['catalog', 'tracker', 'weekly', 'grading'] %}
+    <a class="rm-bt{{ ' on' if k == _act }}" href="{{ href }}"><span>{{ icon(k) }}</span>{{ 'Tracker' if k == 'tracker' else ('Grading' if k == 'grading' else label) }}</a>
+    {% endfor %}
+  {% else %}
+    {% for k, label, href in main if k in ['restocks', 'map', 'status', 'prices'] %}
+    <a class="rm-bt{{ ' on' if k == _section }}" href="{{ href }}"><span>{{ icon(k) }}</span>{{ 'Status' if k == 'status' else ('Prices' if k == 'prices' else label) }}</a>
+    {% endfor %}
+  {% endif %}
+  <button type="button" class="rm-bt" id="rmMore" aria-expanded="false" aria-controls="rmSheet"><span>{{ icon('more') }}</span>More</button>
+</nav>
+<div class="rm-sheet" id="rmSheet">
+  <div class="rm-sheet-panel rm-ptr" role="dialog" aria-label="All pages">
+    <div class="rm-sheet-grip" aria-hidden="true"></div>
+    {% if main %}
+    <h2>Go to</h2>
+    {% for k, label, href in main if k != 'staff' %}<a href="{{ href }}"{% if k == _section %} class="on"{% endif %}>{{ label }}</a>{% endfor %}
+    {% endif %}
+    <h2>Card prices</h2>
+    {% for k, label, href in prices %}<a href="{{ href }}"{% if k == _act %} class="on"{% endif %}>{{ label }}</a>{% endfor %}
+    {% if staff %}
+    <h2>Staff</h2>
+    {% for k, label, href in staff %}<a href="{{ href }}"{% if k == _act %} class="on"{% endif %}>{{ label }}</a>{% endfor %}
+    {% endif %}
+    <h2>Look</h2>
+    <button type="button" class="rm-sheet-item" data-look="morning" aria-pressed="false" onclick="rmSetTheme('morning')">Morning</button>
+    <button type="button" class="rm-sheet-item" data-look="light" aria-pressed="false" onclick="rmSetTheme('light')">Day</button>
+    <button type="button" class="rm-sheet-item" data-look="dark" aria-pressed="false" onclick="rmSetTheme('dark')">Night</button>
+    <label class="rm-tod-auto"><input type="checkbox" data-look-auto onchange="rmSetAuto(this.checked)">Follow my clock</label>
+    <h2>Account</h2>
+    {% if _anon %}<a href="/login">Sign in with Discord</a>{% else %}<a href="/logout">Log out</a>{% endif %}
+  </div>
+</div>

@@ -442,8 +442,9 @@ async def main_async():
         check("access: sample (no role) viewer blocked on %s" % path, r.status_code == 403, r.status_code)
     r = await get(client, ADMIN, "/admin/traffic")
     check("access: admin gets the page", r.status_code == 200 and "Traffic" in r.text and "chart.umd.min.js" in r.text, r.status_code)
-    check("page: Traffic link is active and Admin Tools button active",
-          '<a href="/admin/traffic" class="active">Traffic</a>' in r.text and 'nav-group-btn active' in r.text)
+    check("page: Traffic tab is active and Staff stop active",
+          '<a class="rm-tab on" href="/admin/traffic" aria-current="page">Traffic</a>' in r.text
+          and 'class="rm-stop on rm-staff"' in r.text)
     check("page: privacy note and chart library URL",
           "full IP addresses are never stored" in r.text
           and "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" in r.text)
