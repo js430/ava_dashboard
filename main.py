@@ -1634,6 +1634,10 @@ async def index(request: Request):
         "is_mod": request.session.get("mod", False),
         "max_position": max_position,
         "region_limited": limited is not None,
+        # ava_bot's restock forecast: premium members and admins only — not
+        # regional viewers (limited) and never demo accounts, which don't get
+        # this far. /api/restock-forecasts checks the same thing.
+        "show_forecast": limited is None,
     })
 
 @app.get("/sample", response_class=HTMLResponse)
@@ -9824,6 +9828,55 @@ async def get_regions(
         label = STATE_LABELS.get(code, code)
         regions.append({"code": code, "label": label})
     return JSONResponse(regions)
+
+@app.get("/api/restock-forecasts")
+async def get_restock_forecasts(request: Request, user=Depends(get_current_user)):
+    """ava_bot's restock forecasts, for the Restocks page. Premium members and
+    admins only: get_current_user turns away demo accounts and regional
+    viewers (and the page doesn't render the section for them either).
+
+    The bot works these out nightly and saves one row per store in
+    `restock_forecasts` (bot-owned — see the data-system contract); the
+    dashboard only reads them, so the numbers match the bot's Discord
+    forecast. Until the bot has created the table, this answers with an empty
+    list rather than an error."""
+    async with request.app.state.db.acquire() as conn:
+        if not await conn.fetchval("SELECT to_regclass('restock_forecasts') IS NOT NULL"):
+            return JSONResponse({"ready": False, "forecasts": []},
+                                headers={"Cache-Control": "no-store"})
+        rows = await conn.fetch(
+            """
+            SELECT state, store_name, location, computed_at, n_restocks,
+                   last_restock, per_day::text AS per_day
+            FROM restock_forecasts
+            ORDER BY state, store_name, location
+            """
+        )
+    forecasts = []
+    for r in rows:
+        try:
+            per_day = json.loads(r["per_day"])
+        except (TypeError, ValueError):
+            continue
+        if not isinstance(per_day, list):
+            continue
+        forecasts.append({
+            "region":     r["state"],
+            "store":      r["store_name"],
+            "location":   r["location"],
+            "restocks":   r["n_restocks"],
+            "last":       r["last_restock"].isoformat() if r["last_restock"] else None,
+            "updated":    r["computed_at"].isoformat(),
+            # Monday-first: {dow 0-6, pct 0-100, restocks, peak_block, peak_hour_range}
+            "days": [{
+                "dow":   d.get("dow"),
+                "pct":   d.get("pct"),
+                "block": d.get("peak_block"),
+                "hours": d.get("peak_hour_range"),
+            } for d in per_day if isinstance(d, dict)],
+        })
+    return JSONResponse({"ready": True, "forecasts": forecasts},
+                        headers={"Cache-Control": "no-store"})
 
 @app.get("/api/restocks")
 async def get_restocks(
