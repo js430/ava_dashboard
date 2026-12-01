@@ -1200,6 +1200,19 @@ def _guest_scan_take(ip: str) -> tuple[bool, str]:
     _guest_scan_global_count[1] += 1
     return True, ""
 
+
+def _guest_scans_left(ip: str) -> int:
+    """How many guest scans `ip` has left today, for the page's meter. Read
+    only — never takes a scan. The smaller of the per-IP and global
+    allowances, so the meter reads 0 when either cap would refuse the next
+    scan. Display only: _guest_scan_take is still the actual gate."""
+    today = datetime.utcnow().date().isoformat()
+    day, count = _guest_scan_counts.get(ip, (today, 0))
+    per_ip_left = GUEST_SCAN_DAILY_LIMIT - (count if day == today else 0)
+    global_used = _guest_scan_global_count[1] if _guest_scan_global_count[0] == today else 0
+    global_left = GUEST_SCAN_GLOBAL_DAILY_LIMIT - global_used
+    return max(0, min(per_ip_left, global_left))
+
 # ---- OAuth state helpers (stateless HMAC — no session cookie required) ----
 # This avoids browser SameSite/ITP issues where the session cookie is not sent
 # after a cross-site OAuth redirect round-trip.
@@ -2901,30 +2914,23 @@ async def card_tracker_page(request: Request):
 
 @app.get("/weekly", response_class=HTMLResponse)
 async def weekly_page(request: Request):
-    """"This week" price-move lists. Same access as /card-tracker: a full
-    member or a paying local account; guests get the sign-in preview and
-    demo/role-less accounts go to the trial. The data itself only comes from
-    /api/weekly-report, which is gated the same way."""
+    """"This week" price-move lists. Same access as /catalog: members and
+    paying accounts see everything; guests and demo/role-less accounts see
+    the guest tier (cards from the newest sets only, filtered in
+    /api/weekly-report). Not signed in at all gets the sign-in preview."""
     user = request.session.get("user")
-    subscriber = None
-    if not user:
-        if await account_has_access(request):
-            subscriber = {"id": current_account_id(request),
-                          "username": request.session.get("account_email", "Member")}
-        else:
-            return login_redirect_or_preview(
-                request, title="This Week's Price Moves — Nexus Card Co",
-                description="Weekly lists of the biggest card price risers, fallers and "
-                            "cards worth watching. Sign in with Discord to see them.")
-    if user and is_demo(request):
-        return RedirectResponse("/sample-card-tracker")
+    if user:
+        if not await terms_current(request, user):
+            return RedirectResponse("/terms")
+    elif not is_guest(request) and not await account_has_access(request):
+        return login_redirect_or_preview(
+            request, title="This Week's Price Moves — Nexus Card Co",
+            description="Weekly lists of the biggest card price risers, fallers and "
+                        "cards worth watching. Sign in with Discord or continue as a "
+                        "guest to see them.")
     return templates.TemplateResponse(request, "weekly.html", {
         "request": request,
-        "username": (user or subscriber)["username"],
-        "avatar": user.get("avatar") if user else None,
-        "user_id": (user or subscriber)["id"],
-        "is_admin": bool(user) and int(user["id"]) in ADMIN_USER_IDS,
-        "is_mod": bool(user) and request.session.get("mod", False),
+        **await _viewer_context(request, user, allow_account=True),
     })
 
 
@@ -2937,11 +2943,45 @@ def _weekly_json_value(v):
     return v
 
 
+async def _weekly_guest_rows(pool, rows: list) -> list:
+    """The guest tier's view of a week: only cards from the sets a guest can
+    see in the Catalog (the same per-game ceiling), the first LIST_SIZE of
+    each list, re-ranked from 1. A row with no Catalog card behind it can't be
+    placed in a set, so it is left out."""
+    ids = sorted({r["catalog_id"] for r in rows if r.get("catalog_id")})
+    if not ids:
+        return []
+    async with pool.acquire() as conn:
+        found = await conn.fetch(
+            "SELECT id, game, set_id FROM catalog_cards WHERE id = ANY($1::int[])", ids)
+    set_of = {r["id"]: (r["game"], str(r["set_id"] or "")) for r in found}
+    allowed: dict = {}
+    for g in {g for g, _s in set_of.values()}:
+        try:
+            ceiling = await _catalog_guest_ceiling(pool, g, ["english", "japanese"])
+        except Exception:
+            logger.exception("Weekly report: guest set list failed for %s", g)
+            ceiling = []
+        allowed[g] = {str(s) for s in ceiling}
+    out, counts = [], {}
+    for r in rows:
+        place = set_of.get(r.get("catalog_id"))
+        if not place or place[0] != r["game"] or place[1] not in allowed.get(place[0], ()):
+            continue
+        n = counts.get((r["game"], r["list"]), 0)
+        if n >= weekly_report.LIST_SIZE:
+            continue
+        counts[(r["game"], r["list"])] = n + 1
+        out.append({**r, "rank": n + 1})
+    return out
+
+
 @app.get("/api/weekly-report")
 @limiter.limit("60/minute")
 async def api_weekly_report(request: Request, week: str = "", game: str = "",
-                            user=Depends(get_member_or_subscriber)):
+                            user=Depends(get_current_user_or_guest)):
     pool = request.app.state.db
+    guest_tier = bool(user.get("guest"))
     if game and game not in games.KEYS:
         raise HTTPException(status_code=400, detail="Unknown game.")
     weeks = await weekly_report.report_weeks(pool)
@@ -2959,9 +2999,14 @@ async def api_weekly_report(request: Request, week: str = "", game: str = "",
     if chosen is not None:
         raw = await weekly_report.read_report(pool, chosen, game or None)
         rows = [{k: _weekly_json_value(v) for k, v in dict(r).items()} for r in raw]
-    async with pool.acquire() as conn:
-        mine = await conn.fetch(
-            "SELECT card_id FROM user_tracked_cards WHERE user_id = $1", int(user["id"]))
+    if guest_tier:
+        rows = await _weekly_guest_rows(pool, rows)
+        mine = []
+    else:
+        rows = [r for r in rows if (r.get("rank") or 0) <= weekly_report.LIST_SIZE]
+        async with pool.acquire() as conn:
+            mine = await conn.fetch(
+                "SELECT card_id FROM user_tracked_cards WHERE user_id = $1", int(user["id"]))
     return JSONResponse({
         "week": chosen.isoformat() if chosen else None,
         "weeks": [w.isoformat() for w in weeks],
@@ -5876,9 +5921,14 @@ async def grading_calculator_page(request: Request):
             request, title="Grading Calculator — Nexus Card Co",
             description="Estimate a card's graded value across PSA, BGS, CGC, and more. "
                         "Sign in with Discord or continue as a guest to use it.")
+    viewer = await _viewer_context(request, user, allow_account=True)
     return templates.TemplateResponse(request, "grading_calculator.html", {
         "request": request,
-        **await _viewer_context(request, user, allow_account=True),
+        **viewer,
+        # Guest-tier scan allowance for the meter on the page (guests and
+        # demo accounts — the same sessions the scan API meters).
+        "guest_scan_daily_limit": GUEST_SCAN_DAILY_LIMIT,
+        "guest_scans_left": _guest_scans_left(get_real_ip(request)) if viewer.get("is_guest") else None,
         "sources": price_sources.configured_sources(),
         "grade_labels": price_sources.GRADE_LABELS,
         "grade_levels": price_sources.GRADE_LEVEL,
@@ -9749,6 +9799,8 @@ async def api_grading_scan(request: Request, user=Depends(get_current_user_or_gu
         "is_manga": bool(parsed.get("is_manga", False)),
         "is_alt_art": bool(parsed.get("is_alt_art", False)),
         "promo_stamp": parsed.get("promo_stamp") or None,
+        # Guests only: what the page's scans-left meter should now read.
+        **({"scans_left": _guest_scans_left(get_real_ip(request))} if user.get("guest") else {}),
     }, headers={"Cache-Control": "no-store"})
 
 

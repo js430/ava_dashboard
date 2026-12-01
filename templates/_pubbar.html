@@ -1,0 +1,13 @@
+{# Top bar for the public pages (landing, guest home, sign in, membership). #}
+<header class="rm-pubbar">
+  <a class="rm-brand" href="/">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect class="rm-mark-bg" x="1" y="1" width="28" height="28" rx="8"/><path class="rm-mark-path" d="M7 21l5-12 6 8 5-6" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="11" r="2.4" fill="#6BBF7A"/></svg>
+    <span>Nexus Card Co</span>
+  </a>
+  <div class="rm-right">
+    <button type="button" class="rm-btn-quiet rm-theme" id="themeToggle" onclick="toggleTheme()" aria-label="Switch to night mode">
+      <span class="rm-day"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="rm-label">Day</span></span>
+      <span class="rm-night"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="rm-label">Night</span></span>
+    </button>
+  </div>
+</header>

@@ -4,93 +4,92 @@
 <meta charset="UTF-8">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/icon-180.png">
-<script>try{var __t=localStorage.getItem('theme');if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
+<script>try{var __t=localStorage.getItem('theme');if(localStorage.getItem('themeAuto')==='1'){var __h=new Date().getHours();__t=__h>=5&&__h<10?'morning':(__h>=10&&__h<18?'light':'dark');}if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Invite Network — Restock Dashboard</title>
+{% include "_head.html" %}
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f4f5; color: #111; min-height: 100vh; display: flex; flex-direction: column; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
 
-  .header { background: #fff; border-bottom: 1px solid #e4e4e7; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
   .header-left { display: flex; align-items: center; gap: 12px; }
-  .header-title { font-size: 16px; font-weight: 600; color: #111; }
-  .header-sub { font-size: 12px; color: #999; margin-top: 1px; }
+  .header-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .header-sub { font-size: 13px; color: var(--ink-4); margin-top: 1px; }
 
   .nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .nav a { font-size: 12px; color: #555; text-decoration: none; padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; white-space: nowrap; }
-  .nav a:hover { background: #f4f4f5; }
-  .nav a.active { background: #5865F2; color: #fff; border-color: #5865F2; }
+  .nav a { font-size: 13px; color: var(--ink-3); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); white-space: nowrap; }
+  .nav a:hover { background: var(--bg); }
+  .nav a.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .nav-group { position: relative; display: inline-flex; }
-  .nav-group-btn { font-family: inherit; font-size: 12px; color: #555; padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-  .nav-group-btn:hover { background: #f4f4f5; }
-  .nav-group-btn.active, .nav-group.open .nav-group-btn { background: #5865F2; color: #fff; border-color: #5865F2; }
+  .nav-group-btn { font-family: inherit; font-size: 13px; color: var(--ink-3); padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .nav-group-btn:hover { background: var(--bg); }
+  .nav-group-btn.active, .nav-group.open .nav-group-btn { background: var(--accent); color: #fff; border-color: var(--accent); }
   .nav-caret { font-size: 9px; line-height: 1; }
-  .nav-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 150px; padding: 4px; background: #fff; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
+  .nav-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 150px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
   .nav-group.open .nav-menu { display: block; }
-  .nav-menu a { display: block; padding: 6px 10px; border: none; border-radius: 5px; background: none; font-size: 12px; color: #555; text-decoration: none; white-space: nowrap; }
-  .nav-menu a:hover { background: #f4f4f5; }
-  .nav-menu a.active { background: #5865F2; color: #fff; }
+  .nav-menu a { display: block; padding: 6px 10px; border: none; border-radius: 8px; background: none; font-size: 13px; color: var(--ink-3); text-decoration: none; white-space: nowrap; }
+  .nav-menu a:hover { background: var(--bg); }
+  .nav-menu a.active { background: var(--accent); color: #fff; }
 
   .main { flex: 1; padding: 24px; max-width: 1400px; margin: 0 auto; width: 100%; }
 
   .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
-  .stat-card { background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 14px 16px; }
-  .stat-label { font-size: 12px; color: #888; margin-bottom: 6px; }
-  .stat-value { font-size: 22px; font-weight: 600; color: #111; }
+  .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .stat-label { font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+  .stat-value { font-size: 22px; font-weight: 600; color: var(--ink); }
 
-  .graph-card { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden; }
-  .graph-toolbar { padding: 12px 16px; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .graph-toolbar-title { font-size: 14px; font-weight: 600; color: #111; }
-  .search-input { font-size: 12px; height: 30px; padding: 0 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #111; width: 180px; outline: none; }
-  .search-input:focus { border-color: #5865F2; }
-  .toolbar-btn { font-size: 12px; height: 30px; padding: 0 12px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #555; cursor: pointer; transition: background 0.1s; white-space: nowrap; }
-  .toolbar-btn:hover { background: #f4f4f5; }
+  .graph-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .graph-toolbar { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .graph-toolbar-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .search-input { font-size: 13px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 180px; outline: none; }
+  .search-input:focus { border-color: var(--accent); }
+  .toolbar-btn { font-size: 13px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink-3); cursor: pointer; transition: background 0.1s; white-space: nowrap; }
+  .toolbar-btn:hover { background: var(--bg); }
 
   .legend-row { display: flex; align-items: center; gap: 14px; margin-left: auto; flex-wrap: wrap; }
-  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #555; white-space: nowrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink-3); white-space: nowrap; }
   .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-  #graphContainer { width: 100%; height: 620px; position: relative; background: #fafafa; cursor: grab; }
+  #graphContainer { width: 100%; height: 620px; position: relative; background: var(--surface-2); cursor: grab; }
   #graphContainer:active { cursor: grabbing; }
 
-  .loading-overlay { display: flex; align-items: center; justify-content: center; height: 100%; color: #888; font-size: 14px; }
+  .loading-overlay { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--ink-3); font-size: 14px; }
 
-  .node-tooltip { position: fixed; background: #fff; border: 1px solid #e4e4e7; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #111; pointer-events: none; z-index: 1000; display: none; box-shadow: 0 4px 14px rgba(0,0,0,0.12); min-width: 160px; line-height: 1.5; }
+  .node-tooltip { position: fixed; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--ink); pointer-events: none; z-index: 1000; display: none; box-shadow: 0 4px 14px rgba(0,0,0,0.12); min-width: 160px; line-height: 1.5; }
   .tooltip-name { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
-  .tooltip-row { color: #666; }
+  .tooltip-row { color: var(--ink-3); }
 
   /* ── Network explorer ── */
-  .explorer-card { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden; margin-top: 16px; }
-  .explorer-toolbar { padding: 12px 16px; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .explorer-title { font-size: 14px; font-weight: 600; color: #111; }
-  .explorer-sub { font-size: 12px; color: #999; }
-  .match-chips { padding: 10px 16px; display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid #f0f0f0; }
-  .match-chip { font-size: 12px; padding: 4px 10px; border: 1px solid #ddd; border-radius: 20px; background: #fff; color: #333; cursor: pointer; }
-  .match-chip:hover { border-color: #5865F2; color: #5865F2; }
+  .explorer-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 16px; }
+  .explorer-toolbar { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .explorer-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .explorer-sub { font-size: 13px; color: var(--ink-4); }
+  .match-chips { padding: 10px 16px; display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--surface-3); }
+  .match-chip { font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+  .match-chip:hover { border-color: var(--accent); color: var(--link); }
   .explorer-body { padding: 14px 16px; overflow-x: auto; }
-  .explorer-empty { color: #aaa; font-size: 12px; padding: 20px; text-align: center; }
-  .tree-children { margin-left: 11px; padding-left: 14px; border-left: 1px solid #e4e4e7; }
-  .tree-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; font-size: 12px; min-width: 0; white-space: nowrap; }
-  .tree-row:hover { background: #f6f6f8; }
+  .explorer-empty { color: var(--ink-4); font-size: 13px; padding: 20px; text-align: center; }
+  .tree-children { margin-left: 11px; padding-left: 14px; border-left: 1px solid var(--line); }
+  .tree-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; font-size: 13px; min-width: 0; white-space: nowrap; }
+  .tree-row:hover { background: var(--surface-2); }
   .tree-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .tree-name { font-weight: 600; color: #111; cursor: pointer; }
-  .tree-name:hover { color: #5865F2; text-decoration: underline; }
-  .tree-meta { color: #999; font-size: 12px; }
-  .gen-chip { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: #f0f1ff; color: #4752d4; flex-shrink: 0; }
-  .tree-row.focus-row { background: #eef0ff; outline: 1.5px solid #5865F2; }
-  .tree-row.focus-row .gen-chip { background: #5865F2; color: #fff; }
-  .locate-btn { font-size: 12px; border: none; background: none; color: #aaa; cursor: pointer; padding: 0 3px; flex-shrink: 0; }
-  .locate-btn:hover { color: #5865F2; }
-  .depth-ctl { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #555; }
-  .depth-ctl input[type=range] { width: 110px; accent-color: #5865F2; }
-  .depth-val { min-width: 46px; font-weight: 600; color: #111; }
-  html[data-theme="dark"] .depth-ctl { color: #bbb; }
-  html[data-theme="dark"] .depth-val { color: #f0f0f0; }
+  .tree-name { font-weight: 600; color: var(--ink); cursor: pointer; }
+  .tree-name:hover { color: var(--link); text-decoration: underline; }
+  .tree-meta { color: var(--ink-4); font-size: 13px; }
+  .gen-chip { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 14px; background: var(--accent-soft); color: var(--link); flex-shrink: 0; }
+  .tree-row.focus-row { background: var(--accent-soft); outline: 1.5px solid var(--accent); }
+  .tree-row.focus-row .gen-chip { background: var(--accent); color: #fff; }
+  .locate-btn { font-size: 13px; border: none; background: none; color: var(--ink-4); cursor: pointer; padding: 0 3px; flex-shrink: 0; }
+  .locate-btn:hover { color: var(--link); }
+  .depth-ctl { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); }
+  .depth-ctl input[type=range] { width: 110px; accent-color: var(--accent); }
+  .depth-val { min-width: 46px; font-weight: 600; color: var(--ink); }
 
   @media (max-width: 640px) {
     .header { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; }
     .nav { gap: 5px; }
-    .nav a, .nav-group-btn { font-size: 12px; padding: 3px 7px; }
+    .nav a, .nav-group-btn { font-size: 13px; padding: 3px 7px; }
     .nav-menu { left: 0; right: auto; }
     .main { padding: 12px; }
     .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -99,97 +98,18 @@
   }
 
   /* ── Theme toggle ── */
-  .theme-toggle { display: none; font-size: 16px; background: #f4f4f5; border: 1px solid #ddd; border-radius: 6px; padding: 4px 8px; cursor: pointer; line-height: 1; transition: background 0.15s; flex-shrink: 0; }
-  .theme-toggle:hover { background: #e8e8ea; }
+  .theme-toggle { display: none; font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; line-height: 1; transition: background 0.15s; flex-shrink: 0; }
+  .theme-toggle:hover { background: var(--surface-3); }
 
   /* ── Dark mode ── */
-  html[data-theme="dark"] { color-scheme: dark; }
-  html[data-theme="dark"] body { background: #111113; color: #f0f0f0; }
-  html[data-theme="dark"] .header { background: #1c1c1f; border-bottom-color: #303033; }
-  html[data-theme="dark"] .header-title { color: #f0f0f0; }
-  html[data-theme="dark"] .header-sub { color: #888; }
-  html[data-theme="dark"] .nav a { background: #252528; border-color: #383838; color: #bbbbc5; }
-  html[data-theme="dark"] .nav a:hover { background: #2e2e32; }
-  html[data-theme="dark"] .nav a.active { background: #5865F2; color: #fff; border-color: #5865F2; }
-  html[data-theme="dark"] .nav-group-btn { background: #252528; border-color: #383838; color: #bbbbc5; }
-  html[data-theme="dark"] .nav-group-btn:hover { background: #2e2e32; }
-  html[data-theme="dark"] .nav-group-btn.active, html[data-theme="dark"] .nav-group.open .nav-group-btn { background: #5865F2; color: #fff; border-color: #5865F2; }
-  html[data-theme="dark"] .nav-menu { background: #1c1c1f; border-color: #383838; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
-  html[data-theme="dark"] .nav-menu a { color: #bbbbc5; }
-  html[data-theme="dark"] .nav-menu a:hover { background: #2e2e32; }
-  html[data-theme="dark"] .nav-menu a.active { background: #5865F2; color: #fff; }
-  html[data-theme="dark"] .stat-card { background: #1c1c1f; border-color: #303033; }
-  html[data-theme="dark"] .stat-label { color: #888; }
-  html[data-theme="dark"] .stat-value { color: #f0f0f0; }
-  html[data-theme="dark"] .graph-card { background: #1c1c1f; border-color: #303033; }
-  html[data-theme="dark"] .graph-toolbar { border-bottom-color: #303033; }
-  html[data-theme="dark"] .graph-toolbar-title { color: #f0f0f0; }
-  html[data-theme="dark"] .search-input { background: #252528; border-color: #383838; color: #f0f0f0; }
-  html[data-theme="dark"] .toolbar-btn { background: #252528; border-color: #383838; color: #bbbbc5; }
-  html[data-theme="dark"] .toolbar-btn:hover { background: #2e2e32; }
-  html[data-theme="dark"] .legend-item { color: #bbbbc5; }
-  html[data-theme="dark"] .theme-toggle { background: #252528; border-color: #383838; color: #e0e0e0; }
-  html[data-theme="dark"] .theme-toggle:hover { background: #2e2e32; }
-  html[data-theme="dark"] .node-tooltip { background: #1c1c1f; border-color: #303033; color: #f0f0f0; }
-  html[data-theme="dark"] .tooltip-row { color: #aaa; }
-  html[data-theme="dark"] #graphContainer { background: #161618; }
-  html[data-theme="dark"] .explorer-card { background: #1c1c1f; border-color: #303033; }
-  html[data-theme="dark"] .explorer-toolbar { border-bottom-color: #303033; }
-  html[data-theme="dark"] .explorer-title { color: #f0f0f0; }
-  html[data-theme="dark"] .match-chips { border-bottom-color: #2a2a2d; }
-  html[data-theme="dark"] .match-chip { background: #252528; border-color: #383838; color: #ccc; }
-  html[data-theme="dark"] .match-chip:hover { border-color: #818cf8; color: #818cf8; }
-  html[data-theme="dark"] .tree-children { border-left-color: #303033; }
-  html[data-theme="dark"] .tree-row:hover { background: #222226; }
-  html[data-theme="dark"] .tree-name { color: #f0f0f0; }
-  html[data-theme="dark"] .tree-name:hover { color: #818cf8; }
-  html[data-theme="dark"] .gen-chip { background: #1e2040; color: #a5acf5; }
-  html[data-theme="dark"] .tree-row.focus-row { background: #1e2040; outline-color: #5865F2; }
 </style>
 </head>
 <body>
 
-<div class="header">
-  <div class="header-left">
-    <div>
-      <div class="header-title">Invite Network</div>
-      <div class="header-sub">Restock Dashboard</div>
-    </div>
-  </div>
-  <div class="nav">
-    <a href="/">Dashboard</a>
-    <a href="/map">Map</a>
-    <a href="/status">Status</a>
-    <a href="/monitor-alerts-setup">Monitor Alerts Setup</a>
-    <a href="/tips">Tips, Tricks, and Guide</a>
-    {% set can_view_network = is_admin or request.session.get('mod', False) or request.session.get('all_mods', False) %}
-    {% if can_view_network %}
-    <div class="nav-group">
-      <button class="nav-group-btn active" onclick="toggleNavGroup(event)" aria-haspopup="true" aria-expanded="false">Admin Tools<span class="nav-caret">&#9662;</span></button>
-      <div class="nav-menu">
-        {% if is_admin %}<a href="/admin">Visitor Log</a>{% endif %}
-        {% if is_admin %}<a href="/admin/traffic">Traffic</a>{% endif %}
-        {% if is_admin %}<a href="/contributors">Contributors</a>{% endif %}
-        <a href="/invite-network" class="active">Network</a>
-        <a href="/tracker-admin">Tracker Management</a>
-        {% if request.session.get('mod', False) %}<a href="/auto-delete-rules">Auto-Delete Rules</a>{% endif %}
-      </div>
-    </div>
-    {% endif %}
-    {% if is_admin %}<a href="/raffle-wheel">Raffle</a>{% endif %}
-    <div class="nav-group">
-      <button class="nav-group-btn" onclick="toggleNavGroup(event)" aria-haspopup="true" aria-expanded="false">Nexus Playground<span class="nav-caret">&#9662;</span></button>
-      <div class="nav-menu">
-        <a href="/portfolios">Portfolios</a>
-        <a href="/card-tracker">Tracker</a>
-        <a href="/grading-calculator">Grading Calculator</a>
-        <a href="/catalog">Catalog</a>
-        {% if request.session.get('inventory_access', False) %}<a href="/inventory">Inventory</a>{% endif %}
-      </div>
-    </div>
-    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Dark mode">🌙</button>
-    <a href="/logout">Log out</a>
-  </div>
+{% set active = 'network' %}
+{% include "_nav.html" %}
+<div class="rm-pagehead">
+  <h1>Invite network</h1>
 </div>
 
 <div class="main">
@@ -223,7 +143,7 @@
         <div class="legend-item"><div class="legend-dot" style="background:#e67e22"></div>10–19</div>
         <div class="legend-item"><div class="legend-dot" style="background:#f39c12"></div>5–9</div>
         <div class="legend-item"><div class="legend-dot" style="background:#27ae60"></div>1–4</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#5865F2"></div>0 invites</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>0 invites</div>
       </div>
     </div>
     <div id="graphContainer">
@@ -276,7 +196,7 @@ function buildTooltip(node) {
   return `<div class="tooltip-name">${escHtml(node.label)}</div>
     <div class="tooltip-row">Invites: <strong>${node.invites || 0}</strong></div>
     <div class="tooltip-row">Joined: ${joined}</div>
-    <div class="tooltip-row" style="font-size:11px;color:#aaa;margin-top:3px;">${escHtml(node.uid)}</div>`;
+    <div class="tooltip-row" style="font-size:12px;color:var(--ink-4);margin-top:3px;">${escHtml(node.uid)}</div>`;
 }
 
 function darkenHex(hex, amt) {
@@ -585,20 +505,8 @@ function locateInGraph(uid) {
 loadGraph();
 
 // ── Theme toggle ──
-(function() {
-  var btn = document.getElementById('themeToggle');
-  function upd() {
-    if (!btn) return;
-    var dark = isDarkMode();
-    btn.textContent = dark ? '☀️' : '🌙';
-    btn.title = dark ? 'Light mode' : 'Dark mode';
-  }
-  window.toggleTheme = function() {
-    var dark = isDarkMode();
-    var next = dark ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
-    upd();
+document.addEventListener('themechange', function(ev) {
+    var next = ev.detail.theme;
     // Update graph colors
     if (allNodes && allEdges) {
       var fontColor  = next === 'dark' ? '#ccc' : '#333';
@@ -610,9 +518,7 @@ loadGraph();
         allEdges.update({ id: e.id, color: { color: edgeColor, opacity: 0.7 } });
       });
     }
-  };
-  upd();
-})();
+});
 </script>
 <script>
 // Admin Tools dropdown — click the button to open, click anywhere else or press Esc to close.

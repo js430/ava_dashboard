@@ -3,6 +3,35 @@ Decision log for ava_dashboard. Read this at the start of every session.
 
 ---
 
+## 2026-11-30 — Region Map round 3: game-inspired pieces (branch ui-region-map)
+
+Jeffrey asked for more distinctive pieces drawn from the first three Pokémon generations' games (influence only, no art/names). From a canvas of 16 (claude.ai/artifact/MLXJUkiBq15E3KkztHcetg, page "round3") he picked 11, all built:
+- **Time of day look:** Morning / Day / Night in the top bar and in More. Defaults to Day; "Follow my clock" is opt-in (morning 5–10, day 10–18, night 18–5). Stored in `localStorage.theme` / `themeAuto`; every page's pre-paint script reads both.
+- **Restocks:** area map with towns + info strip, an area sign when you switch area, "How far back" ◀ ▶ arrows, and **restock odds meters**. Odds are only for tiers with more than one week of history (`{% if max_position > 1 %}`, the same server-side gate as the history control) — Jeffrey: "lower tiers should not see odds meters".
+- **Binder view** on Card tracker and the sample tracker: a second view, **List stays the default**; ticking/removing cards stays in the list. Shared script `static/js/binder.js`. No card images (the tracker API has none), so pockets show game, score, price and 7-day change.
+- **Alerts setup:** one contact card per alert ("Calls you about …") — Jeffrey chose one contact per alert over grouping.
+- **Yes / No prompt** (`rmConfirm` in `shell.js`) replaces `confirm()` on **member pages only** (card tracker, catalog, alerts, portfolios, tips — 17 calls). Staff pages (auto-delete rules, tracker admin) keep the browser's own prompt. Escape or clicking away means No; No starts selected.
+- **Phone game switcher** (◀ name ▶) on Catalog and This week, phones only — it clicks the page's own game buttons. Card tracker has no game button row (games are a filter there), so none was added.
+- **Meter bars** for card tracker space left and, on the Grading calculator, **photo scans left today** (guests and demo accounts only — the sessions the scan API meters). The count never reached the page before, so Jeffrey approved a small server change: a read-only `_guest_scans_left(ip)` (the smaller of the per-IP and global allowances; never takes a scan), passed to the page as `guest_scans_left` and returned as `scans_left` on a guest's successful scan. On errors the page counts down itself (403 = no change, 429 = 0, anything else = one used, matching `_guest_scan_take`). Display only — `_guest_scan_take` is still the gate.
+- **Signpost headings** on Store status and This week.
+- Rejected / not built: field notes box, head-to-head, card index entry, member card / stamps, "Spotted!" pop-up.
+
+---
+
+## 2026-11-30 — New look for the whole dashboard: "Region Map" (branch ui-region-map)
+
+**Why:** Jeffrey felt the old look read as a stereotypical AI-made app. Round 1 offered three directions (A/B/C mockups); he rejected all three and asked for something smoother and easier to read, taking influence from Pokémon region maps like Kanto. **Chosen: Region Map** — cream paper background, navy ink, one rounded font (Nunito, self-hosted), the main sections drawn as stops on a dashed route across the top, soft area colours for NOVA / DC / MD / RVA / Tidewater, and a double-bordered "frame" for callouts. Mockups: claude.ai/artifact/MLXJUkiBq15E3KkztHcetg (page "region"). No Pokémon art, names, sprites or fonts — influence only.
+
+- **Shipped as one big release** (Jeffrey picked "B: one big release" over a page-by-page rollout behind a flag).
+- **One shared nav** `templates/_nav.html` + `_head.html` (+ `_pubbar.html` for the signed-out pages) included by every page, instead of ~20 copy-pasted headers. Chosen over a `base.html` with `{% block %}`s: includes drop into the existing pages without restructuring each one, so the risk of breaking a page's scripts is lower. The nav keeps every old gate exactly (`is_admin`, `is_mod`, `session.mod/all_mods`, `inventory_access`, `region_limited`, guest/demo/sample); Analytics now sits in the admin-only Staff tabs (its route was already admin-only).
+- **Shared stylesheet** `static/css/region.css` holds colour tokens for day and night; page styles were converted to those tokens by script, so class names and JS hooks did not change.
+- **Night mode is back** (button in the top bar, and in "More" on phones). It had been hidden on purpose in 3aa046b ("dark mode disabled for now"); the new design has a full, checked night palette, so this **reverses that hide** — flagged to Jeffrey.
+- **Phones:** below 860px the route becomes a bottom tab bar with a "More" sheet.
+- **CSP unchanged.** Font, CSS and JS are self-hosted under `/static`; nothing external added.
+- Rejected: A/B/C from round 1 (see above); a base-template rewrite (more churn for the same result); Pokémon-styled pixel fonts or sprites (copyright, and harder to read).
+
+---
+
 ## 2026-11-24 — Weekly QA pass (security scan + break-testing), first run and fixes
 
 **Weekly job:** Claude desktop scheduled task `ava-dashboard-weekly-qa`, Sundays 10:00 local, runbook `.claude/qa/README.md` (gitignored, never deployed). Chosen over a cloud routine (can't reach a local Postgres/test app or the browser pane) and GitHub Actions (deterministic only, no exploratory testing). Cost: it runs only while the desktop app is open. Each run tests `origin/main` in a new worktree `qa/weekly-<date>`, fixes small things there, never commits or pushes, and writes `.claude/qa/reports/<date>/SUMMARY.md`. Testing = five Sonnet subagents (free tiers, paid accounts, members, staff, browser/mobile) against the real app on a throwaway Postgres with synthetic data and outbound network blocked (`.claude/qa/harness`).
@@ -2694,3 +2723,16 @@ Cross-repo with ava_bot ("card ID reads the shared catalog", logged there). The 
 - **On the page:** the Grading Calculator is the only place with the scanner, and grading is still off for Lorcana and Gundam (not enabled, deliberately). A Lorcana or Gundam scan fills the name, set and number boxes and says "Scanned a Lorcana card — this calculator covers ..., so nothing was auto-matched." No grading was switched on.
 - Not done: Gundam reprints keep their original number in a later set, so find-card finds two sets and answers "no single match"; and two prints of one Gundam number in the same set pick the first row. Left as is until the bot or page needs better.
 - Tests: tests/test_scan_games.py (real Postgres in its own schema, mocked Anthropic client).
+
+## 2026-11-30 — "This week" open to free users, limited to the newest sets (branch weekly-nav-access)
+
+The This week page was members and paying accounts only, and only the Card Tracker and Catalog menus linked to it. Request: link it from every page, and give free users the same set limits as the Catalog.
+- **Access now matches /catalog.** Members and paying accounts see every set. Guests (/guest) and role-less Discord accounts see the guest tier. Nobody signed in still goes to sign-in. The demo redirect to /sample-card-tracker is gone. Discord users now get the same terms check as the Catalog.
+- **Free tier = the Catalog's guest set ceiling, per game** (`_catalog_guest_ceiling`, Pokémon English + Japanese). `_weekly_guest_rows` in main.py keeps only rows whose Catalog card is in an allowed set, takes the first 15 of each list and re-ranks them from 1. Rows with no Catalog card behind them (some tracked cards) are left out, since they can't be placed in a set. If the set lookup fails, free users see nothing rather than everything.
+- **Chosen: B "Deeper lists".** `weekly_report.STORE_SIZE` (env `WEEKLY_STORE_SIZE`, default 100) rows are stored per list, and `LIST_SIZE` (15) stays the display size. Members get rank ≤ 15. Free users get the first 15 from their sets, so their lists stay full.
+  - Rejected **A**, filtering the stored top 15: free lists would often be nearly empty, because the biggest moves are often in older sets.
+  - Rejected **C**, a separate stored guest report: two builds to keep in step, for no gain over filtering at read time.
+- **Free users get no "Cards I track"** (they have no tracker), no rebuild button, and the Catalog's guest nav. They also get a note that the lists cover the newest sets only, with a sign-in link for guests and the role link for role-less accounts.
+- **Nav:** "This week" sits after Tracker in every Nexus Playground menu (21 templates), and there's a tile on guest_home. landing.html has no menu, so it's unchanged.
+- Reports built before this change hold only 15 rows per list, so free users' lists for those weeks are short until the week is rebuilt ("Rebuild this week", admin) or the next Monday build runs.
+- Tests (scratchpad, local Postgres): it_weekly (44 checks, store depth); it_weekly_tiers (41 checks, real app + sessions for member, paying account, role-less, guest and signed-out users); it_backfill (22); unit tests (41). Checked in the browser at desktop and phone width.

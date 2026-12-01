@@ -52,6 +52,9 @@ def _env_int(name: str, default: int) -> int:
 # ────────────────────────── TUNING KNOBS (env-overridable) ──────────────────────────
 MIN_PRICE = _env_float("WEEKLY_MIN_PRICE", 3.0)
 LIST_SIZE = _env_int("WEEKLY_LIST_SIZE", 15)
+# Rows stored per list. Deeper than LIST_SIZE so free users, who only see
+# cards from the newest sets, still get a full list after filtering.
+STORE_SIZE = max(LIST_SIZE, _env_int("WEEKLY_STORE_SIZE", 100))
 BELOW_USUAL_PCT = _env_float("WEEKLY_BELOW_USUAL_PCT", 0.15)
 SPIKE_PCT = _env_float("WEEKLY_SPIKE_PCT", 0.40)
 COOLING_WEEKS = _env_int("WEEKLY_COOLING_WEEKS", 3)
@@ -643,7 +646,7 @@ async def _catalog_candidates(conn, now: datetime, skip_ids: set) -> list:
 
 
 def _build_rows(candidates: list, week: date) -> list:
-    """Top LIST_SIZE per (game, list) -> flat insert tuples."""
+    """Top STORE_SIZE per (game, list) -> flat insert tuples."""
     buckets: dict = {}
     for cand in candidates:
         for key in cand["res"]["flags"]:
@@ -653,7 +656,7 @@ def _build_rows(candidates: list, week: date) -> list:
         items.sort(key=lambda c: (tuple(-x for x in c["res"]["sort_keys"][key]),
                                   (c["name"] or "").lower(), c["card_kind"],
                                   c["tracked_card_id"] or 0, c["catalog_id"] or 0))
-        for rank, c in enumerate(items[:LIST_SIZE], start=1):
+        for rank, c in enumerate(items[:STORE_SIZE], start=1):
             res = c["res"]
             ch = res["change"]
             if key == "below_usual":

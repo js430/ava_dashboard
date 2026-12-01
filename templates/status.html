@@ -4,201 +4,126 @@
 <meta charset="UTF-8">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/icon-180.png">
-<script>try{var __t=localStorage.getItem('theme');if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
+<script>try{var __t=localStorage.getItem('theme');if(localStorage.getItem('themeAuto')==='1'){var __h=new Date().getHours();__t=__h>=5&&__h<10?'morning':(__h>=10&&__h<18?'light':'dark');}if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Store Status — Restock Dashboard</title>
+{% include "_head.html" %}
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f4f5; color: #111; min-height: 100vh; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); min-height: 100vh; }
 
-  .header { background: #fff; border-bottom: 1px solid #e4e4e7; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 200; }
+  .header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 200; }
   .header-left { display: flex; align-items: center; gap: 10px; }
-  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #5865F2; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; overflow: hidden; flex-shrink: 0; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #fff; overflow: hidden; flex-shrink: 0; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .header-title { font-size: 15px; font-weight: 600; color: #111; }
-  .header-user { font-size: 12px; color: #888; }
+  .header-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .header-user { font-size: 13px; color: var(--ink-3); }
   .nav { display: flex; gap: 8px; align-items: center; }
-  .nav a { font-size: 12px; color: #555; text-decoration: none; padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; white-space: nowrap; }
-  .nav a:hover { background: #f4f4f5; }
-  .nav a.active { background: #5865F2; color: #fff; border-color: #5865F2; }
+  .nav a { font-size: 13px; color: var(--ink-3); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); white-space: nowrap; }
+  .nav a:hover { background: var(--bg); }
+  .nav a.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .nav-group { position: relative; display: inline-flex; }
-  .nav-group-btn { font-family: inherit; font-size: 12px; color: #555; padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-  .nav-group-btn:hover { background: #f4f4f5; }
-  .nav-group-btn.active, .nav-group.open .nav-group-btn { background: #5865F2; color: #fff; border-color: #5865F2; }
+  .nav-group-btn { font-family: inherit; font-size: 13px; color: var(--ink-3); padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .nav-group-btn:hover { background: var(--bg); }
+  .nav-group-btn.active, .nav-group.open .nav-group-btn { background: var(--accent); color: #fff; border-color: var(--accent); }
   .nav-caret { font-size: 9px; line-height: 1; }
-  .nav-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 150px; padding: 4px; background: #fff; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
+  .nav-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 150px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
   .nav-group.open .nav-menu { display: block; }
-  .nav-menu a { display: block; padding: 6px 10px; border: none; border-radius: 5px; background: none; font-size: 12px; color: #555; text-decoration: none; white-space: nowrap; }
-  .nav-menu a:hover { background: #f4f4f5; }
-  .nav-menu a.active { background: #5865F2; color: #fff; }
+  .nav-menu a { display: block; padding: 6px 10px; border: none; border-radius: 8px; background: none; font-size: 13px; color: var(--ink-3); text-decoration: none; white-space: nowrap; }
+  .nav-menu a:hover { background: var(--bg); }
+  .nav-menu a.active { background: var(--accent); color: #fff; }
 
   .main { padding: 20px; max-width: 1200px; margin: 0 auto; }
 
-  .toolbar { background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .toolbar-label { font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
-  .search-input { font-size: 12px; height: 30px; padding: 0 10px; border: 1px solid #ddd; border-radius: 6px; color: #111; width: 200px; }
+  .toolbar { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar-label { font-size: 13px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+  .search-input { font-size: 13px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); width: 200px; }
   .btn-group { display: flex; }
-  .btn-group button { font-size: 12px; height: 30px; padding: 0 11px; border: 1px solid #ddd; background: #fff; color: #333; cursor: pointer; transition: background 0.1s; white-space: nowrap; }
-  .btn-group button:first-child { border-radius: 6px 0 0 6px; }
-  .btn-group button:last-child { border-radius: 0 6px 6px 0; }
+  .btn-group button { font-size: 13px; height: 30px; padding: 0 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; transition: background 0.1s; white-space: nowrap; }
+  .btn-group button:first-child { border-radius: 8px 0 0 8px; }
+  .btn-group button:last-child { border-radius: 0 8px 8px 0; }
   .btn-group button:not(:first-child) { border-left: none; }
-  .btn-group button.active { background: #5865F2; color: #fff; border-color: #5865F2; }
-  .row-count { font-size: 12px; color: #aaa; margin-left: auto; }
+  .btn-group button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .row-count { font-size: 13px; color: var(--ink-4); margin-left: auto; }
 
-  .card { background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   .tbl-wrap { overflow-x: auto; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  thead th { font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 12px; border-bottom: 1px solid #e4e4e7; text-align: left; white-space: nowrap; background: #fafafa; cursor: pointer; user-select: none; }
-  thead th:hover { color: #333; }
-  thead th.sorted { color: #5865F2; }
-  tbody tr { border-bottom: 1px solid #f5f5f5; transition: background 0.1s; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { font-size: 13px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; background: var(--surface-2); cursor: pointer; user-select: none; }
+  thead th:hover { color: var(--ink-2); }
+  thead th.sorted { color: var(--link); }
+  tbody tr { border-bottom: 1px solid var(--surface-3); transition: background 0.1s; }
   tbody tr:last-child { border-bottom: none; }
-  tbody tr:hover { background: #fafafa; }
+  tbody tr:hover { background: var(--surface-2); }
   tbody td { padding: 8px 12px; white-space: nowrap; }
 
-  .store-name { font-weight: 600; color: #111; }
-  .city-name { color: #555; }
-  .reporter { color: #888; font-size: 12px; }
-  .time-cell { color: #888; font-size: 12px; }
+  .store-name { font-weight: 600; color: var(--ink); }
+  .city-name { color: var(--ink-3); }
+  .reporter { color: var(--ink-3); font-size: 13px; }
+  .time-cell { color: var(--ink-3); font-size: 13px; }
 
-  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
-  .badge-empty   { background: #fee2e2; color: #991b1b; }
-  .badge-remain  { background: #fef9c3; color: #854d0e; }
-  .badge-restock { background: #dcfce7; color: #166534; }
-  .badge-hope    { background: #ede9fe; color: #5b21b6; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 8px; }
+  .badge-empty   { background: var(--bad-bg); color: var(--bad); }
+  .badge-remain  { background: var(--warn-bg); color: var(--warn); }
+  .badge-restock { background: var(--good-bg); color: var(--good); }
+  .badge-hope    { background: var(--accent-soft); color: var(--link); }
 
   .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-  .dot-empty   { background: #ef4444; }
-  .dot-remain  { background: #eab308; }
-  .dot-restock { background: #22c55e; }
-  .dot-hope    { background: #8b5cf6; }
+  .dot-empty   { background: var(--bad-solid); }
+  .dot-remain  { background: var(--warn-solid); }
+  .dot-restock { background: var(--good-solid); }
+  .dot-hope    { background: var(--accent); }
 
-  .empty-state { text-align: center; padding: 40px; color: #aaa; font-size: 12px; }
+  .empty-state { text-align: center; padding: 40px; color: var(--ink-4); font-size: 13px; }
   .wm-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 999; }
 
   .legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #555; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink-3); }
 
   @media (max-width: 640px) {
     .header { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; }
     .nav { flex-wrap: wrap; gap: 5px; }
-    .nav a, .nav-group-btn { font-size: 12px; padding: 3px 7px; }
+    .nav a, .nav-group-btn { font-size: 13px; padding: 3px 7px; }
     .nav-menu { left: 0; right: auto; }
     .main { padding: 12px; }
     .toolbar { gap: 8px; padding: 10px 12px; }
     .search-input { width: 100%; }
     .btn-group { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .btn-group button { font-size: 12px; padding: 0 8px; height: 28px; }
+    .btn-group button { font-size: 13px; padding: 0 8px; height: 28px; }
     .legend { display: none; }
     .row-count { margin-left: 0; }
-    tbody td { padding: 6px 8px; font-size: 12px; }
+    tbody td { padding: 6px 8px; font-size: 13px; }
     thead th { padding: 6px 8px; }
-    .badge { font-size: 12px; padding: 2px 6px; }
+    .badge { font-size: 13px; padding: 2px 6px; }
   }
   /* ── Theme toggle ── */
-  .theme-toggle { display: none; font-size: 16px; background: #f4f4f5; border: 1px solid #ddd; border-radius: 6px; padding: 4px 8px; cursor: pointer; line-height: 1; transition: background 0.15s; flex-shrink: 0; }
-  .theme-toggle:hover { background: #e8e8ea; }
+  .theme-toggle { display: none; font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; line-height: 1; transition: background 0.15s; flex-shrink: 0; }
+  .theme-toggle:hover { background: var(--surface-3); }
   /* ── Dark mode ── */
-  html[data-theme="dark"] { color-scheme: dark; }
-  html[data-theme="dark"] body { background: #111113; color: #f0f0f0; }
-  html[data-theme="dark"] .header { background: #1c1c1f; border-bottom-color: #303033; }
-  html[data-theme="dark"] .header-title { color: #f0f0f0; }
-  html[data-theme="dark"] .nav a { background: #252528; border-color: #383838; color: #bbbbc5; }
-  html[data-theme="dark"] .nav a:hover { background: #2e2e32; }
-  html[data-theme="dark"] .nav a.active { background: #5865F2; color: #fff; border-color: #5865F2; }
-  html[data-theme="dark"] .nav-group-btn { background: #252528; border-color: #383838; color: #bbbbc5; }
-  html[data-theme="dark"] .nav-group-btn:hover { background: #2e2e32; }
-  html[data-theme="dark"] .nav-group-btn.active, html[data-theme="dark"] .nav-group.open .nav-group-btn { background: #5865F2; color: #fff; border-color: #5865F2; }
-  html[data-theme="dark"] .nav-menu { background: #1c1c1f; border-color: #383838; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
-  html[data-theme="dark"] .nav-menu a { color: #bbbbc5; }
-  html[data-theme="dark"] .nav-menu a:hover { background: #2e2e32; }
-  html[data-theme="dark"] .nav-menu a.active { background: #5865F2; color: #fff; }
-  html[data-theme="dark"] .toolbar { background: #1c1c1f; border-color: #303033; }
-  html[data-theme="dark"] .search-input { background: #252528; border-color: #383838; color: #f0f0f0; }
-  html[data-theme="dark"] .btn-group button { background: #252528; border-color: #383838; color: #ccc; }
-  html[data-theme="dark"] .btn-group button:hover { background: #2e2e32; }
-  html[data-theme="dark"] .btn-group button.active { background: #5865F2; color: #fff; border-color: #5865F2; }
-  html[data-theme="dark"] .card { background: #1c1c1f; border-color: #303033; }
-  html[data-theme="dark"] thead th { background: #161618; border-bottom-color: #303033; color: #888; }
-  html[data-theme="dark"] tbody tr { border-bottom-color: #2a2a2d; }
-  html[data-theme="dark"] tbody tr:hover { background: #222226; }
-  html[data-theme="dark"] tbody td { color: #ccc; }
-  html[data-theme="dark"] .store-name { color: #f0f0f0; }
-  html[data-theme="dark"] .city-name { color: #9a9aa8; }
-  html[data-theme="dark"] .theme-toggle { background: #252528; border-color: #383838; color: #e0e0e0; }
-  html[data-theme="dark"] .theme-toggle:hover { background: #2e2e32; }
   /* ── TCG / Pokémon / One Piece theme ── */
   .header { position: relative; }
   .header::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:3px; z-index:1;
-    background: linear-gradient(90deg,#ee1515 0%,#f4a92e 34%,#5865F2 67%,#8b5cf6 100%); }
+    background: linear-gradient(90deg,var(--bad-solid) 0%,var(--warn-solid) 34%,var(--accent) 67%,var(--accent) 100%); }
   .header-title { display:inline-flex; align-items:center; gap:6px; }
   .title-emblem { width:18px; height:18px; flex-shrink:0; }
-  .tcg-spinner { width:20px; height:20px; border-radius:50%; border:2px solid #111; box-sizing:border-box;
+  .tcg-spinner { width:20px; height:20px; border-radius:50%; border:2px solid var(--accent); box-sizing:border-box;
     background:
-      radial-gradient(circle at 50% 50%, #fff 0 24%, #111 24% 33%, rgba(255,255,255,0) 33%),
-      linear-gradient(#ee1515 0 44%, #111 44% 56%, #fff 56% 100%);
+      radial-gradient(circle at 50% 50%, var(--surface) 0 24%, var(--accent) 24% 33%, rgba(255,255,255,0) 33%),
+      linear-gradient(var(--bad-solid) 0 44%, var(--accent) 44% 56%, var(--surface) 56% 100%);
     display:inline-block; vertical-align:middle; animation: tcgspin .9s linear infinite; }
   @keyframes tcgspin { to { transform: rotate(360deg); } }
   .tcg-empty { display:flex; flex-direction:column; align-items:center; gap:10px; padding:30px 14px; }
   .tcg-empty svg { width:48px; height:48px; opacity:.9; }
-  .tcg-empty-text { font-size:12px; color:#aaa; max-width:300px; line-height:1.5; text-align:center; }
-  html[data-theme="dark"] .tcg-spinner { border-color:#e8e8e8; }
+  .tcg-empty-text { font-size:13px; color:var(--ink-4); max-width:300px; line-height:1.5; text-align:center; }
 </style>
 </head>
 <body>
 
-<div class="header">
-  <div class="header-left">
-    <div class="avatar">
-      {% if avatar %}
-        <img src="https://cdn.discordapp.com/avatars/{{ user_id }}/{{ avatar }}.png" alt="">
-      {% else %}
-        {{ username[0] | upper }}
-      {% endif %}
-    </div>
-    <div>
-      <div class="header-title"><svg class="title-emblem" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#111" stroke-width="2"/><path d="M2 16a14 14 0 0 1 28 0z" fill="#ee1515"/><path d="M2 16h28" stroke="#111" stroke-width="3"/><circle cx="16" cy="16" r="5" fill="#fff" stroke="#111" stroke-width="3"/></svg>Store Status</div>
-      <div class="header-user">{{ username }}</div>
-    </div>
-  </div>
-  <div class="nav">
-    <a href="/">Dashboard</a>
-    <a href="/map">Map</a>
-    <a href="/status" class="active">Status</a>
-    {% if not region_limited %}<a href="/monitor-alerts-setup">Monitor Alerts Setup</a>{% endif %}
-    <a href="/tips">Tips, Tricks, and Guide</a>
-    {% set can_view_network = is_admin or request.session.get('mod', False) or request.session.get('all_mods', False) %}
-    {% if can_view_network %}
-    <div class="nav-group">
-      <button class="nav-group-btn" onclick="toggleNavGroup(event)" aria-haspopup="true" aria-expanded="false">Admin Tools<span class="nav-caret">&#9662;</span></button>
-      <div class="nav-menu">
-        {% if is_admin %}<a href="/admin">Visitor Log</a>{% endif %}
-        {% if is_admin %}<a href="/admin/traffic">Traffic</a>{% endif %}
-        {% if is_admin %}<a href="/contributors">Contributors</a>{% endif %}
-        <a href="/invite-network">Network</a>
-        <a href="/tracker-admin">Tracker Management</a>
-        {% if request.session.get('mod', False) %}<a href="/auto-delete-rules">Auto-Delete Rules</a>{% endif %}
-      </div>
-    </div>
-    {% endif %}
-    {% if is_admin %}<a href="/raffle-wheel">Raffle</a>{% endif %}
-    <div class="nav-group">
-      <button class="nav-group-btn" onclick="toggleNavGroup(event)" aria-haspopup="true" aria-expanded="false">Nexus Playground<span class="nav-caret">&#9662;</span></button>
-      <div class="nav-menu">
-        <a href="/portfolios">Portfolios</a>
-        <a href="/card-tracker">Tracker</a>
-        <a href="/grading-calculator">Grading Calculator</a>
-        <a href="/catalog">Catalog</a>
-        {% if request.session.get('inventory_access', False) %}<a href="/inventory">Inventory</a>{% endif %}
-      </div>
-    </div>
-    {% if is_admin or is_mod %}<a href="/sample">Sample</a>{% endif %}
-    {% if is_admin or is_mod %}<a href="/sample-map">Sample Map</a>{% endif %}
-    {% if is_admin or is_mod %}<a href="/sample-status">Sample Status</a>{% endif %}
-    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Dark mode">🌙</button>
-    <a href="/logout">Log out</a>
-  </div>
+{% set active = 'status' %}
+{% include "_nav.html" %}
+<div class="rm-pagehead">
+  <h1>Store status</h1>
 </div>
 
 <div class="main">
@@ -221,6 +146,11 @@
       <span class="legend-item"><span class="dot dot-hope"></span>Hope Alert</span>
     </div>
     <span class="row-count" id="rowCount">Loading…</span>
+  </div>
+
+  <div class="rm-post-row">
+    <h2 class="rm-post"><span>Latest word from each store</span><span aria-hidden="true"></span></h2>
+    <p class="rm-post-note">The last thing members reported at every location.</p>
   </div>
 
   <div class="card">
@@ -406,7 +336,7 @@ if(window.visualViewport){
 load();
 requestAnimationFrame(drawWatermark);
 guardWatermark();
-(function(){var btn=document.getElementById('themeToggle');function upd(){if(!btn)return;var d=document.documentElement.getAttribute('data-theme')==='dark';btn.textContent=d?'☀️':'🌙';btn.title=d?'Light mode':'Dark mode';}window.toggleTheme=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';var n=d?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('theme',n);upd();requestAnimationFrame(drawWatermark);};upd();})();
+document.addEventListener('themechange',function(){requestAnimationFrame(drawWatermark);});
 </script>
 <script>
 // Admin Tools dropdown — click the button to open, click anywhere else or press Esc to close.

@@ -6,76 +6,23 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Your Membership — Nexus Card Co</title>
+<script>try{var __t=localStorage.getItem('theme');if(localStorage.getItem('themeAuto')==='1'){var __h=new Date().getHours();__t=__h>=5&&__h<10?'morning':(__h>=10&&__h<18?'light':'dark');}if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
+{% include "_head.html" %}
 
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #111021;
-    color: #e8e6f5;
-    min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    padding: 24px;
-    background-image:
-      radial-gradient(ellipse at 50% 30%, rgba(124,109,225,.16), transparent 60%),
-      radial-gradient(ellipse at 50% 100%, rgba(88,101,242,.10), transparent 55%);
-  }
-  .wrap { width: 100%; max-width: 520px; }
-  .title { font-size: 22px; font-weight: 700; margin-bottom: 6px; text-align: center; }
-  .email { font-size: 13px; color: #8f8ab0; margin-bottom: 26px; text-align: center; }
-  .card {
-    background: rgba(255,255,255,.035); border: 1px solid #2c2750;
-    border-radius: 14px; padding: 24px; margin-bottom: 18px;
-  }
-  .status { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
-  .status.on { color: #7fd6a6; }
-  .status.off { color: #e0c07a; }
-  .card p { font-size: 13.5px; line-height: 1.65; color: #b9b4d4; margin-bottom: 14px; }
-  ul { list-style: none; margin: 0 0 16px; }
-  li { font-size: 13.5px; line-height: 1.9; color: #cfc9ea; }
-  li::before { content: "✓"; color: #7fd6a6; margin-right: 9px; }
-  .plans { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
-  .plan {
-    display: flex; align-items: center; gap: 10px;
-    padding: 13px 15px; border: 1px solid #3a3560; border-radius: 10px;
-    cursor: pointer; transition: border-color .15s ease, background .15s ease;
-  }
-  .plan:hover { border-color: #5f56a0; }
-  .plan.sel { border-color: #7c6de1; background: rgba(124,109,225,.10); }
-  .plan input { accent-color: #7c6de1; margin: 0; }
-  .plan-name { font-size: 14.5px; font-weight: 600; }
-  .plan-price { margin-left: auto; font-size: 14px; color: #cfc9ea; }
-  .plan-save {
-    font-size: 11.5px; font-weight: 700; color: #7fd6a6;
-    background: rgba(127,214,166,.12); border-radius: 999px; padding: 3px 9px;
-    text-transform: uppercase; letter-spacing: .04em;
-  }
-  button.primary {
-    width: 100%; padding: 13px; border: none; border-radius: 10px;
-    background: #7c6de1; color: #fff; font-size: 15px; font-weight: 600;
-    cursor: pointer;
-  }
-  button.primary:hover { background: #6a59d4; }
-  button.primary:disabled { opacity: .55; cursor: default; }
-  button.secondary {
-    width: 100%; padding: 11px; margin-top: 9px; border-radius: 10px;
-    background: transparent; color: #cfc9ea; border: 1px solid #3a3560;
-    font-size: 14px; font-weight: 600; cursor: pointer;
-    transition: border-color .15s ease, color .15s ease;
-  }
-  button.secondary:hover { border-color: #7c6de1; color: #fff; }
-  button.secondary:disabled { opacity: .55; cursor: default; }
-  .links { text-align: center; font-size: 13px; }
-  .links a { color: #9a92c9; text-decoration: none; margin: 0 9px; }
-  .links a:hover { color: #fff; }
-  .msg { font-size: 13px; line-height: 1.6; margin-top: 12px; }
-  .msg.err { color: #f0928f; }
-  .fine { font-size: 12px; color: #6f6a92; line-height: 1.6; margin-top: 12px; }
+  .rm-public .title, .rm-public .email { text-align: center; }
+  .rm-public .card { margin-bottom: 18px; }
+  .rm-public .card ul { list-style: none; padding-left: 0; }
+  .rm-public .card li::before { content: "✓"; color: var(--good); font-weight: 800; margin-right: 10px; }
+  .rm-public .card li a { color: var(--link); font-weight: 700; }
+  .rm-public .links { justify-content: center; }
+  .rm-public .links a { color: var(--ink-2); }
 </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="title">Your membership</div>
+<body class="rm-public">
+{% include "_pubbar.html" %}
+  <main class="wrap">
+    <h1 class="title">Your membership</h1>
     <div class="email">Signed in as {{ account_email }}</div>
 
     <div class="card">
@@ -83,10 +30,10 @@
         <div class="status on">Active</div>
         <p>You have full access to the tools. Head over and use them:</p>
         <ul>
-          <li><a href="/catalog" style="color:#cfc9ea">Card Catalog</a></li>
-          <li><a href="/grading-calculator" style="color:#cfc9ea">Scanner &amp; Grading Calculator</a></li>
-          <li><a href="/portfolios" style="color:#cfc9ea">Portfolios</a></li>
-          <li><a href="/card-tracker" style="color:#cfc9ea">Card Tracker</a></li>
+          <li><a href="/catalog">Card Catalog</a></li>
+          <li><a href="/grading-calculator">Scanner &amp; Grading Calculator</a></li>
+          <li><a href="/portfolios">Portfolios</a></li>
+          <li><a href="/card-tracker">Card Tracker</a></li>
         </ul>
         <p class="fine">
           The restock dashboard, store map and analytics are separate &mdash; those
@@ -150,7 +97,7 @@
       <a href="/">Dashboard</a>
       <a href="/account/logout">Sign out</a>
     </div>
-  </div>
+  </main>
 
   <script src="/static/csrf.js"></script>
   <script>

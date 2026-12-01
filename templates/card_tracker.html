@@ -4,167 +4,146 @@
 <meta charset="UTF-8">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/brand/icon-180.png">
-<script>try{var __t=localStorage.getItem('theme');if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
+<script>try{var __t=localStorage.getItem('theme');if(localStorage.getItem('themeAuto')==='1'){var __h=new Date().getHours();__t=__h>=5&&__h<10?'morning':(__h>=10&&__h<18?'light':'dark');}if(__t)document.documentElement.setAttribute('data-theme',__t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Card Tracker — Restock Dashboard</title>
+{% include "_head.html" %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f4f5; color: #111; min-height: 100vh; }
-  .header { background: #fff; border-bottom: 1px solid #e4e4e7; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
-  .header-title { font-size: 16px; font-weight: 600; color: #111; }
-  .header-sub { font-size: 12px; color: #999; margin-top: 1px; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); min-height: 100vh; }
+  .header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .header-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .header-sub { font-size: 13px; color: var(--ink-4); margin-top: 1px; }
   .nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .nav a { font-size: 12px; color: #555; text-decoration: none; padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; white-space: nowrap; }
-  .nav a:hover { background: #f4f4f5; }
-  .nav a.active { background: #5865F2; color: #fff; border-color: #5865F2; }
+  .nav a { font-size: 13px; color: var(--ink-3); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); white-space: nowrap; }
+  .nav a:hover { background: var(--bg); }
+  .nav a.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .nav-group { position: relative; display: inline-flex; }
-  .nav-group-btn { font-family: inherit; font-size: 12px; color: #555; padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-  .nav-group-btn:hover { background: #f4f4f5; }
-  .nav-group-btn.active, .nav-group.open .nav-group-btn { background: #5865F2; color: #fff; border-color: #5865F2; }
+  .nav-group-btn { font-family: inherit; font-size: 13px; color: var(--ink-3); padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .nav-group-btn:hover { background: var(--bg); }
+  .nav-group-btn.active, .nav-group.open .nav-group-btn { background: var(--accent); color: #fff; border-color: var(--accent); }
   .nav-caret { font-size: 9px; line-height: 1; }
-  .nav-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 150px; padding: 4px; background: #fff; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
+  .nav-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 150px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
   .nav-group.open .nav-menu { display: block; }
-  .nav-menu a { display: block; padding: 6px 10px; border: none; border-radius: 5px; background: none; font-size: 12px; color: #555; text-decoration: none; white-space: nowrap; }
-  .nav-menu a:hover { background: #f4f4f5; }
-  .nav-menu a.active { background: #5865F2; color: #fff; }
+  .nav-menu a { display: block; padding: 6px 10px; border: none; border-radius: 8px; background: none; font-size: 13px; color: var(--ink-3); text-decoration: none; white-space: nowrap; }
+  .nav-menu a:hover { background: var(--bg); }
+  .nav-menu a.active { background: var(--accent); color: #fff; }
   .main { padding: 24px; max-width: 1700px; margin: 0 auto; }
 
   .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
-  .stat-card { background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 14px 16px; }
-  .stat-label { font-size: 12px; color: #888; margin-bottom: 6px; }
-  .stat-value { font-size: 22px; font-weight: 600; color: #111; }
+  .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .stat-label { font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+  .stat-value { font-size: 22px; font-weight: 600; color: var(--ink); }
 
-  .table-card { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+  .table-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
   .tracker-layout { display: flex; gap: 16px; align-items: flex-start; }
   .tracker-layout .table-card { flex: 1; min-width: 0; }
-  .info-panel { width: 260px; flex-shrink: 0; background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
-  .info-panel-title { font-size: 14px; font-weight: 600; color: #111; margin-bottom: 10px; }
-  .info-list dt { font-size: 12px; font-weight: 700; color: #111; margin-top: 10px; }
+  .info-panel { width: 260px; flex-shrink: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
+  .info-panel-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+  .info-list dt { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 10px; }
   .info-list dt:first-child { margin-top: 0; }
-  .info-list dd { font-size: 12px; color: #666; line-height: 1.5; margin: 2px 0 0; }
-  .info-hidden-tag { font-size: 10px; font-weight: 600; color: #999; text-transform: none; }
-  html[data-theme="dark"] .info-panel { background: #1c1c1f; border-color: #303033; }
-  html[data-theme="dark"] .info-panel-title, html[data-theme="dark"] .info-list dt { color: #f0f0f0; }
-  html[data-theme="dark"] .info-list dd { color: #999; }
-  html[data-theme="dark"] .info-hidden-tag { color: #777; }
-  .table-header { padding: 12px 16px; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .table-header-title { font-size: 14px; font-weight: 600; color: #111; }
+  .info-list dd { font-size: 13px; color: var(--ink-3); line-height: 1.5; margin: 2px 0 0; }
+  .info-hidden-tag { font-size: 10px; font-weight: 600; color: var(--ink-4); text-transform: none; }
+  .table-header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .table-header-title { font-size: 14px; font-weight: 600; color: var(--ink); }
   .btn-group { display: flex; }
-  .btn-group button { font-size: 12px; height: 30px; padding: 0 11px; border: 1px solid #ddd; background: #fff; color: #333; cursor: pointer; white-space: nowrap; }
-  .btn-group button:first-child { border-radius: 6px 0 0 6px; }
-  .btn-group button:last-child { border-radius: 0 6px 6px 0; }
+  .btn-group button { font-size: 13px; height: 30px; padding: 0 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+  .btn-group button:first-child { border-radius: 8px 0 0 8px; }
+  .btn-group button:last-child { border-radius: 0 8px 8px 0; }
   .btn-group button:not(:first-child) { border-left: none; }
-  .btn-group button.active { background: #5865F2; color: #fff; border-color: #5865F2; }
-  .search-input { font-size: 12px; height: 30px; padding: 0 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #111; width: 180px; }
-  .refresh-btn { font-size: 12px; height: 30px; padding: 0 12px; border: none; border-radius: 6px; background: #5865F2; color: #fff; cursor: pointer; font-weight: 600; }
+  .btn-group button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .search-input { font-size: 13px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 180px; }
+  .refresh-btn { font-size: 13px; height: 30px; padding: 0 12px; border: none; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
   .refresh-btn:disabled { opacity: .6; cursor: not-allowed; }
-  .refresh-note { font-size: 12px; color: #999; margin-left: auto; }
-  .clear-filters-btn { font-size: 12px; color: #5865F2; background: none; border: none; cursor: pointer; padding: 0; white-space: nowrap; }
+  .refresh-note { font-size: 13px; color: var(--ink-4); margin-left: auto; }
+  .clear-filters-btn { font-size: 13px; color: var(--link); background: none; border: none; cursor: pointer; padding: 0; white-space: nowrap; }
   .clear-filters-btn:hover { text-decoration: underline; }
-  .filter-count { font-size: 12px; color: #999; white-space: nowrap; }
+  .filter-count { font-size: 13px; color: var(--ink-4); white-space: nowrap; }
   .col-toggle { position: relative; display: inline-flex; }
-  .col-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 170px; padding: 6px; background: #fff; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
+  .col-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 170px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
   .col-toggle.open .col-menu { display: block; }
-  .col-menu label { display: flex; align-items: center; gap: 7px; padding: 5px 8px; font-size: 12px; color: #333; border-radius: 5px; cursor: pointer; white-space: nowrap; }
-  .col-menu label:hover { background: #f4f4f5; }
-  html[data-theme="dark"] .col-menu { background: #1c1c1f; border-color: #383838; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
-  html[data-theme="dark"] .col-menu label { color: #ccc; }
-  html[data-theme="dark"] .col-menu label:hover { background: #2e2e32; }
+  .col-menu label { display: flex; align-items: center; gap: 7px; padding: 5px 8px; font-size: 13px; color: var(--ink-2); border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  .col-menu label:hover { background: var(--bg); }
 
-  .selection-bar { padding: 10px 16px; border-bottom: 1px solid #e4e4e7; background: #eef0ff; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .selection-bar #selectionCount { font-size: 12px; font-weight: 600; color: #333; }
-  html[data-theme="dark"] .selection-bar { background: #1e2040; border-bottom-color: #303033; }
-  html[data-theme="dark"] .selection-bar #selectionCount { color: #ccc; }
+  .selection-bar { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--accent-soft); align-items: center; gap: 8px; flex-wrap: wrap; }
+  .selection-bar #selectionCount { font-size: 13px; font-weight: 600; color: var(--ink-2); }
 
-  #addResultsList { max-height: 220px; overflow-y: auto; border-top: 1px solid #f0f0f0; }
-  #addResultsList .add-row { display: flex; align-items: center; gap: 8px; padding: 7px 16px; font-size: 12px; border-bottom: 1px solid #f7f7f7; cursor: pointer; }
+  #addResultsList { max-height: 220px; overflow-y: auto; border-top: 1px solid var(--surface-3); }
+  #addResultsList .add-row { display: flex; align-items: center; gap: 8px; padding: 7px 16px; font-size: 13px; border-bottom: 1px solid var(--surface-2); cursor: pointer; }
   #addResultsList .add-row:last-child { border-bottom: none; }
-  #addResultsList .add-row:hover { background: #fafafa; }
-  #addResultsList .add-row .pname { font-weight: 600; color: #111; }
-  #addResultsList .add-row .pmeta { color: #999; flex: 1; }
-  #addResultsList .add-row .add-btn { font-size: 11px; font-weight: 700; color: #16a34a; }
-  #addResultsList .add-row.tracked .add-btn { color: #999; }
-  #addResultsList .add-empty { padding: 10px 16px; font-size: 12px; color: #999; }
-  .lang-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: #eef0ff; color: #4338ca; margin-left: 5px; vertical-align: middle; }
-  .lang-badge.jp { background: #fee2e2; color: #b91c1c; }
-  html[data-theme="dark"] .lang-badge { background: #26264a; color: #a5b4fc; }
-  html[data-theme="dark"] .lang-badge.jp { background: #4a2323; color: #fca5a5; }
-  html[data-theme="dark"] #addResultsList { border-top-color: #2a2a2d; }
-  html[data-theme="dark"] #addResultsList .add-row { border-bottom-color: #242427; }
-  html[data-theme="dark"] #addResultsList .add-row:hover { background: #222226; }
-  html[data-theme="dark"] #addResultsList .add-row .pname { color: #f0f0f0; }
-  html[data-theme="dark"] #addGame, html[data-theme="dark"] #addLanguage { background: #252528; border-color: #383838; color: #f0f0f0; }
+  #addResultsList .add-row:hover { background: var(--surface-2); }
+  #addResultsList .add-row .pname { font-weight: 600; color: var(--ink); }
+  #addResultsList .add-row .pmeta { color: var(--ink-4); flex: 1; }
+  #addResultsList .add-row .add-btn { font-size: 12px; font-weight: 700; color: var(--good); }
+  #addResultsList .add-row.tracked .add-btn { color: var(--ink-4); }
+  #addResultsList .add-empty { padding: 10px 16px; font-size: 13px; color: var(--ink-4); }
+  .lang-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 8px; background: var(--accent-soft); color: var(--link); margin-left: 5px; vertical-align: middle; }
+  .lang-badge.jp { background: var(--bad-bg); color: var(--bad); }
 
   .table-scroll { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-size: 12px; }
-  thead th { font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; padding: 9px 12px; text-align: right; border-bottom: 1px solid #e4e4e7; background: #fafafa; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  thead th { font-size: 13px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; }
   thead th.left { text-align: left; }
   thead th.sortable { cursor: pointer; user-select: none; }
-  thead th.sortable:hover { color: #333; }
-  thead th.sort-active { color: #5865F2; }
-  .sort-arrow { display: inline-block; margin-left: 3px; font-size: 10px; color: #5865F2; width: 8px; }
-  tr.filter-row th { padding: 5px 8px; background: #fff; border-bottom: 1px solid #e4e4e7; font-weight: 400; text-transform: none; letter-spacing: normal; cursor: default; }
-  .col-filter { width: 100%; box-sizing: border-box; font-size: 12px; height: 24px; padding: 0 6px; border: 1px solid #ddd; border-radius: 5px; background: #fff; color: #111; }
+  thead th.sortable:hover { color: var(--ink-2); }
+  thead th.sort-active { color: var(--link); }
+  .sort-arrow { display: inline-block; margin-left: 3px; font-size: 10px; color: var(--link); width: 8px; }
+  tr.filter-row th { padding: 5px 8px; background: var(--surface); border-bottom: 1px solid var(--line); font-weight: 400; text-transform: none; letter-spacing: normal; cursor: default; }
+  .col-filter { width: 100%; box-sizing: border-box; font-size: 13px; height: 24px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
   .range-pair { display: flex; gap: 3px; justify-content: flex-end; }
-  .range-input { width: 52px; box-sizing: border-box; font-size: 12px; height: 24px; padding: 0 4px; border: 1px solid #ddd; border-radius: 5px; background: #fff; color: #111; }
-  tbody tr { border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+  .range-input { width: 52px; box-sizing: border-box; font-size: 13px; height: 24px; padding: 0 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  tbody tr { border-bottom: 1px solid var(--surface-3); cursor: pointer; }
   tbody tr:last-child { border-bottom: none; }
-  tbody tr:hover { background: #fafafa; }
-  tbody tr.selected { background: #eef0ff; }
-  tbody td { padding: 8px 12px; color: #333; text-align: right; white-space: nowrap; }
+  tbody tr:hover { background: var(--surface-2); }
+  tbody tr.selected { background: var(--accent-soft); }
+  tbody td { padding: 8px 12px; color: var(--ink-2); text-align: right; white-space: nowrap; }
   tbody td.left { text-align: left; }
-  .rank { color: #aaa; width: 30px; }
-  .card-name { font-weight: 600; color: #111; }
-  .card-sub { font-size: 12px; color: #999; }
-  .pos { color: #16a34a; font-weight: 600; }
-  .neg { color: #dc2626; font-weight: 600; }
-  .muted { color: #aaa; }
-  .score-badge { display: inline-block; min-width: 44px; text-align: center; font-weight: 700; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
-  .score-hi   { background: #dcfce7; color: #166534; }
-  .score-mid  { background: #fef9c3; color: #854d0e; }
-  .score-low  { background: #ffedd5; color: #9a3412; }
-  .score-none { background: #f3f4f6; color: #6b7280; }
-  .empty { text-align: center; padding: 36px; color: #aaa; font-size: 12px; }
+  .rank { color: var(--ink-4); width: 30px; }
+  .card-name { font-weight: 600; color: var(--ink); }
+  .card-sub { font-size: 13px; color: var(--ink-4); }
+  .pos { color: var(--good); font-weight: 600; }
+  .neg { color: var(--bad); font-weight: 600; }
+  .muted { color: var(--ink-4); }
+  .score-badge { display: inline-block; min-width: 44px; text-align: center; font-weight: 700; padding: 2px 8px; border-radius: 14px; font-size: 13px; }
+  .score-hi   { background: var(--good-bg); color: var(--good); }
+  .score-mid  { background: var(--warn-bg); color: var(--warn); }
+  .score-low  { background: var(--warn-bg); color: var(--warn); }
+  .score-none { background: var(--bg); color: var(--ink-3); }
+  .empty { text-align: center; padding: 36px; color: var(--ink-4); font-size: 13px; }
 
-  .import-card { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
-  .import-header { padding: 12px 16px; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .import-title { font-size: 14px; font-weight: 600; color: #111; }
-  .import-header select, .import-header input[type=text] { font-size: 12px; height: 30px; padding: 0 8px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #111; }
-  .import-note { font-size: 12px; color: #999; margin-left: auto; }
+  .import-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
+  .import-header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .import-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .import-header select, .import-header input[type=text] { font-size: 13px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .import-note { font-size: 13px; color: var(--ink-4); margin-left: auto; }
   .import-body { padding: 12px 16px; display: none; }
   .import-body.visible { display: block; }
-  .preview-summary { font-size: 12px; color: #555; margin-bottom: 8px; }
-  .preview-list { max-height: 260px; overflow-y: auto; border: 1px solid #f0f0f0; border-radius: 8px; }
-  .preview-row { display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 12px; border-bottom: 1px solid #f7f7f7; }
+  .preview-summary { font-size: 13px; color: var(--ink-3); margin-bottom: 8px; }
+  .preview-list { max-height: 260px; overflow-y: auto; border: 1px solid var(--surface-3); border-radius: 10px; }
+  .preview-row { display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 13px; border-bottom: 1px solid var(--surface-2); }
   .preview-row:last-child { border-bottom: none; }
   .preview-row.dup { opacity: .5; }
-  .preview-row .pname { font-weight: 600; color: #111; }
-  .preview-row .pmeta { color: #999; }
-  .dup-tag { font-size: 11px; font-weight: 700; color: #9a3412; background: #ffedd5; border-radius: 8px; padding: 1px 6px; }
+  .preview-row .pname { font-weight: 600; color: var(--ink); }
+  .preview-row .pmeta { color: var(--ink-4); }
+  .dup-tag { font-size: 12px; font-weight: 700; color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 1px 6px; }
   .import-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-  .import-actions .refresh-btn { background: #16a34a; }
-  .import-actions .refresh-btn:disabled { background: #16a34a; }
-  html[data-theme="dark"] .import-card { background: #1c1c1f; border-color: #303033; }
-  html[data-theme="dark"] .import-header { border-bottom-color: #303033; }
-  html[data-theme="dark"] .import-title, html[data-theme="dark"] .preview-row .pname { color: #f0f0f0; }
-  html[data-theme="dark"] .import-header select, html[data-theme="dark"] .import-header input[type=text] { background: #252528; border-color: #383838; color: #f0f0f0; }
-  html[data-theme="dark"] .preview-list { border-color: #2a2a2d; }
-  html[data-theme="dark"] .preview-row { border-bottom-color: #242427; }
-  .detail-card { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden; display: none; margin-bottom: 16px; }
+  .import-actions .refresh-btn { background: var(--good-solid); }
+  .import-actions .refresh-btn:disabled { background: var(--good-solid); }
+  .detail-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: none; margin-bottom: 16px; }
   .detail-card.visible { display: block; }
-  .detail-header { padding: 14px 16px 10px; border-bottom: 1px solid #f0f0f0; }
+  .detail-header { padding: 14px 16px 10px; border-bottom: 1px solid var(--surface-3); }
   .detail-head-row { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
   .detail-head-row .btn-group { margin-left: auto; }
-  .detail-title { font-size: 15px; font-weight: 700; color: #111; }
-  .detail-sub { font-size: 12px; color: #999; margin-top: 2px; }
+  .detail-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .detail-sub { font-size: 13px; color: var(--ink-4); margin-top: 2px; }
   .detail-body { padding: 14px 16px; }
   .chart-wrap { position: relative; height: 300px; margin-bottom: 14px; }
-  .chart-note { font-size: 12px; color: #999; margin: -8px 0 12px; }
+  .chart-note { font-size: 13px; color: var(--ink-4); margin: -8px 0 12px; }
   .why-grid { display: flex; gap: 8px; flex-wrap: wrap; }
-  .why-chip { font-size: 12px; background: #f6f6f8; border: 1px solid #ececef; border-radius: 8px; padding: 6px 10px; color: #444; }
-  .why-chip b { color: #111; }
-  .why-note { font-size: 12px; color: #999; margin-top: 10px; line-height: 1.5; }
+  .why-chip { font-size: 13px; background: var(--surface-2); border: 1px solid var(--surface-3); border-radius: 10px; padding: 6px 10px; color: var(--ink-2); }
+  .why-chip b { color: var(--ink); }
+  .why-note { font-size: 13px; color: var(--ink-4); margin-top: 10px; line-height: 1.5; }
 
   @media (max-width: 720px) {
     .header { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; }
@@ -178,85 +157,22 @@
     .info-panel { width: 100%; }
     .col-menu { left: 0; right: auto; }
   }
-  .theme-toggle { display: none; font-size: 16px; background: #f4f4f5; border: 1px solid #ddd; border-radius: 6px; padding: 4px 8px; cursor: pointer; line-height: 1; flex-shrink: 0; }
-  html[data-theme="dark"] { color-scheme: dark; }
-  html[data-theme="dark"] body { background: #111113; color: #f0f0f0; }
-  html[data-theme="dark"] .header { background: #1c1c1f; border-bottom-color: #303033; }
-  html[data-theme="dark"] .header-title { color: #f0f0f0; }
-  html[data-theme="dark"] .nav a { background: #252528; border-color: #383838; color: #bbbbc5; }
-  html[data-theme="dark"] .nav a:hover { background: #2e2e32; }
-  html[data-theme="dark"] .nav a.active { background: #5865F2; color: #fff; border-color: #5865F2; }
-  html[data-theme="dark"] .nav-group-btn { background: #252528; border-color: #383838; color: #bbbbc5; }
-  html[data-theme="dark"] .nav-group-btn:hover { background: #2e2e32; }
-  html[data-theme="dark"] .nav-group-btn.active, html[data-theme="dark"] .nav-group.open .nav-group-btn { background: #5865F2; color: #fff; border-color: #5865F2; }
-  html[data-theme="dark"] .nav-menu { background: #1c1c1f; border-color: #383838; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
-  html[data-theme="dark"] .nav-menu a { color: #bbbbc5; }
-  html[data-theme="dark"] .nav-menu a:hover { background: #2e2e32; }
-  html[data-theme="dark"] .nav-menu a.active { background: #5865F2; color: #fff; }
-  html[data-theme="dark"] .stat-card, html[data-theme="dark"] .table-card, html[data-theme="dark"] .detail-card { background: #1c1c1f; border-color: #303033; }
-  html[data-theme="dark"] .stat-value, html[data-theme="dark"] .table-header-title, html[data-theme="dark"] .detail-title, html[data-theme="dark"] .card-name { color: #f0f0f0; }
-  html[data-theme="dark"] .table-header, html[data-theme="dark"] .detail-header { border-bottom-color: #303033; }
-  html[data-theme="dark"] .btn-group button { background: #252528; border-color: #383838; color: #ccc; }
-  html[data-theme="dark"] .btn-group button.active { background: #5865F2; color: #fff; border-color: #5865F2; }
-  html[data-theme="dark"] .search-input { background: #252528; border-color: #383838; color: #f0f0f0; }
-  html[data-theme="dark"] thead th { background: #161618; border-bottom-color: #303033; }
-  html[data-theme="dark"] thead th.sortable:hover { color: #ccc; }
-  html[data-theme="dark"] thead th.sort-active { color: #818cf8; }
-  html[data-theme="dark"] .sort-arrow { color: #818cf8; }
-  html[data-theme="dark"] tr.filter-row th { background: #1c1c1f; border-bottom-color: #303033; }
-  html[data-theme="dark"] .col-filter, html[data-theme="dark"] .range-input { background: #252528; border-color: #383838; color: #f0f0f0; }
-  html[data-theme="dark"] tbody tr { border-bottom-color: #2a2a2d; }
-  html[data-theme="dark"] tbody tr:hover { background: #222226; }
-  html[data-theme="dark"] tbody tr.selected { background: #1e2040; }
-  html[data-theme="dark"] tbody td { color: #ccc; }
-  html[data-theme="dark"] .why-chip { background: #232327; border-color: #303033; color: #bbb; }
-  html[data-theme="dark"] .why-chip b { color: #f0f0f0; }
-  html[data-theme="dark"] .theme-toggle { background: #252528; border-color: #383838; color: #e0e0e0; }
+  .space-meter { display: block; width: 190px; margin-left: auto; }
+  .space-meter .rm-meter { display: block; height: 14px; margin-top: 3px; }
+  .space-meter .rm-meter-row { font-size: 13px; }
+  @media (max-width: 600px) { .space-meter { width: 100%; } }
+  .theme-toggle { display: none; font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; line-height: 1; flex-shrink: 0; }
 </style>
 <script src="/static/csrf.js"></script>
+<script src="/static/js/binder.js?v=1"></script>
 </head>
 <body>
 
-<div class="header">
-  <div>
-    <div class="header-title">Card Tracker</div>
-    <div class="header-sub">Your card portfolio — track price, momentum, and profit potential</div>
-  </div>
-  <div class="nav">
-    <a href="/">Dashboard</a>
-    <a href="/map">Map</a>
-    <a href="/status">Status</a>
-    <a href="/monitor-alerts-setup">Monitor Alerts Setup</a>
-    <a href="/tips">Tips, Tricks, and Guide</a>
-    {% set can_view_network = is_admin or request.session.get('mod', False) or request.session.get('all_mods', False) %}
-    {% if can_view_network %}
-    <div class="nav-group">
-      <button class="nav-group-btn" onclick="toggleNavGroup(event)" aria-haspopup="true" aria-expanded="false">Admin Tools<span class="nav-caret">&#9662;</span></button>
-      <div class="nav-menu">
-        {% if is_admin %}<a href="/admin">Visitor Log</a>{% endif %}
-        {% if is_admin %}<a href="/admin/traffic">Traffic</a>{% endif %}
-        {% if is_admin %}<a href="/contributors">Contributors</a>{% endif %}
-        <a href="/invite-network">Network</a>
-        <a href="/tracker-admin">Tracker Management</a>
-        {% if request.session.get('mod', False) %}<a href="/auto-delete-rules">Auto-Delete Rules</a>{% endif %}
-      </div>
-    </div>
-    {% endif %}
-    {% if is_admin %}<a href="/raffle-wheel">Raffle</a>{% endif %}
-    <div class="nav-group">
-      <button class="nav-group-btn active" onclick="toggleNavGroup(event)" aria-haspopup="true" aria-expanded="false">Nexus Playground<span class="nav-caret">&#9662;</span></button>
-      <div class="nav-menu">
-        <a href="/portfolios">Portfolios</a>
-        <a href="/card-tracker" class="active">Tracker</a>
-        <a href="/weekly">This week</a>
-        <a href="/grading-calculator">Grading Calculator</a>
-        <a href="/catalog">Catalog</a>
-        {% if request.session.get('inventory_access', False) %}<a href="/inventory">Inventory</a>{% endif %}
-      </div>
-    </div>
-    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Dark mode">🌙</button>
-    <a href="/logout">Log out</a>
-  </div>
+{% set active = 'tracker' %}
+{% include "_nav.html" %}
+<div class="rm-pagehead">
+  <h1>Card tracker</h1>
+  <p>Your card portfolio — track price, momentum, and profit potential</p>
 </div>
 
 <div class="main">
@@ -271,16 +187,16 @@
   <div class="table-card" id="addCardPanel" style="margin-bottom:16px;">
     <div class="table-header">
       <span class="table-header-title">Add a card to your portfolio</span>
-      <select id="addGame" onchange="onAddGameChange()" style="font-size:12px;height:30px;padding:0 8px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111;">
+      <select id="addGame" onchange="onAddGameChange()" style="font-size:13px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);">
         {% for g in GAMES if g.tracker %}<option value="{{ g.key }}">{{ g.label }}</option>
         {% endfor %}
       </select>
-      <select id="addLanguage" onchange="onAddSearchInput()" style="font-size:12px;height:30px;padding:0 8px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111;">
+      <select id="addLanguage" onchange="onAddSearchInput()" style="font-size:13px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);">
         <option value="english">English</option>
         <option value="japanese">Japanese</option>
       </select>
       <input class="search-input" type="text" id="addSearchInput" placeholder="Search card name…" oninput="onAddSearchInput()" style="width:220px;">
-      <span class="filter-count" id="addPortfolioCount"></span>
+      <span class="filter-count space-meter" id="addPortfolioCount"></span>
     </div>
     <div id="addResultsList" style="display:none;"></div>
   </div>
@@ -303,8 +219,8 @@
       </div>
       {% if is_admin %}
       <div class="catalog-only" style="margin-top:8px;">
-        <button class="refresh-btn" id="rematchBtn" style="background:#dc2626;height:26px;font-size:12px;padding:0 10px;" onclick="rematchCard()">Re-match card (clears its price history)</button>
-        <button class="refresh-btn" id="resetHistoryBtn" style="background:#d97706;height:26px;font-size:12px;padding:0 10px;margin-left:6px;" onclick="resetHistory()" title="Only needed to force a full re-pull — the nightly refresh now fills in missing days on its own. Keeps the current JustTCG match and clears this card's snapshots so the next refresh re-requests the full history.">Re-fetch full history</button>
+        <button class="refresh-btn" id="rematchBtn" style="background:var(--bad-solid);height:26px;font-size:13px;padding:0 10px;" onclick="rematchCard()">Re-match card (clears its price history)</button>
+        <button class="refresh-btn" id="resetHistoryBtn" style="background:var(--warn-solid);height:26px;font-size:13px;padding:0 10px;margin-left:6px;" onclick="resetHistory()" title="Only needed to force a full re-pull — the nightly refresh now fills in missing days on its own. Keeps the current JustTCG match and clears this card's snapshots so the next refresh re-requests the full history.">Re-fetch full history</button>
         <span class="detail-sub" id="rematchNote" style="margin-left:8px;"></span>
       </div>
       {% endif %}
@@ -327,24 +243,28 @@
       </div>
       {% endif %}
       <span class="table-header-title" id="tableTitle">My Portfolio</span>
+      <div class="rm-viewswitch" role="group" aria-label="Show cards as">
+        <button type="button" id="showList" aria-pressed="true" onclick="setLayout('list')">List</button>
+        <button type="button" id="showBinder" aria-pressed="false" onclick="setLayout('binder')">Binder</button>
+      </div>
       <button class="clear-filters-btn" onclick="clearFilters()">Clear filters</button>
       <span class="filter-count" id="filterCount"></span>
       <div class="col-toggle" id="colToggle">
         <button class="refresh-btn" style="background:#555" onclick="toggleColumnMenu(event)">Columns</button>
         <div class="col-menu" id="colMenu" onclick="event.stopPropagation()"></div>
       </div>
-      {% if is_admin %}<button class="refresh-btn catalog-only" id="resetAllHistoryBtn" style="background:#d97706" onclick="resetAllHistory()" title="Rarely needed now — the nightly refresh backfills missing days automatically. Keeps all JustTCG matches and clears every card's price history so the next Refresh re-pulls the full window for everyone.">Re-fetch history (all)</button>{% endif %}
+      {% if is_admin %}<button class="refresh-btn catalog-only" id="resetAllHistoryBtn" style="background:var(--warn-solid)" onclick="resetAllHistory()" title="Rarely needed now — the nightly refresh backfills missing days automatically. Keeps all JustTCG matches and clears every card's price history so the next Refresh re-pulls the full window for everyone.">Re-fetch history (all)</button>{% endif %}
       {% if is_admin %}<button class="refresh-btn catalog-only" id="refreshBtn" onclick="refreshData()">Refresh prices</button>{% endif %}
       {% if is_admin %}<span class="refresh-note catalog-only" id="refreshNote"></span>{% endif %}
     </div>
     <div class="selection-bar" id="selectionBar" style="display:none;">
       <span id="selectionCount"></span>
-      <button class="refresh-btn" style="background:#dc2626" id="selRemoveBtn" onclick="removeSelected()">Remove from my portfolio</button>
+      <button class="refresh-btn" style="background:var(--bad-solid)" id="selRemoveBtn" onclick="removeSelected()">Remove from my portfolio</button>
       {% if is_admin %}
-      <span class="catalog-only" id="backdateLabel" style="font-size:12px;color:#999;margin-left:6px;">Backdate (max 10):</span>
-      <button class="refresh-btn catalog-only" style="background:#16a34a" onclick="backdateSelected(30)">30 days</button>
-      <button class="refresh-btn catalog-only" style="background:#16a34a" onclick="backdateSelected(60)">60 days</button>
-      <button class="refresh-btn catalog-only" style="background:#16a34a" onclick="backdateSelected(180)">180 days</button>
+      <span class="catalog-only" id="backdateLabel" style="font-size:13px;color:var(--ink-4);margin-left:6px;">Backdate (max 10):</span>
+      <button class="refresh-btn catalog-only" style="background:var(--good-solid)" onclick="backdateSelected(30)">30 days</button>
+      <button class="refresh-btn catalog-only" style="background:var(--good-solid)" onclick="backdateSelected(60)">60 days</button>
+      <button class="refresh-btn catalog-only" style="background:var(--good-solid)" onclick="backdateSelected(180)">180 days</button>
       {% endif %}
       <button class="clear-filters-btn" onclick="clearSelection()">Clear selection</button>
       <span class="refresh-note" id="selectionNote"></span>
@@ -394,6 +314,7 @@
         </tbody>
       </table>
     </div>
+    <div class="rm-binder-view" id="binderView" hidden></div>
   </div>
 
   <aside class="info-panel">
@@ -682,10 +603,12 @@ function renderTable(){
       : (viewMode === 'catalog' ? 'No cards in the catalog yet.'
                                  : 'Your portfolio is empty — search for a card above to add one.');
     body.innerHTML = `<tr><td colspan="13" class="empty">${emptyMsg}</td></tr>`;
+    renderBinder(rows, emptyMsg);
     updateSelectAllBox([]);
     updateSelectionBar();
     return;
   }
+  renderBinder(rows);
   body.innerHTML = rows.map((r, i) => `
     <tr data-id="${r.id}" class="${r.id === selectedId ? 'selected' : ''}" onclick="showDetail(${r.id})">
       <td class="left" onclick="event.stopPropagation()"><input type="checkbox" class="rowCheck" ${selectedIds.has(r.id) ? 'checked' : ''} onchange="toggleSelect(${r.id}, this.checked)"></td>
@@ -708,6 +631,41 @@ function renderTable(){
   updateSelectAllBox(rows);
   updateSelectionBar();
   applyColumnVisibility();
+}
+
+// ── List / Binder. The binder shows the same filtered, sorted cards as the
+//    list, nine to a page. Ticking cards to remove them stays in the list. ──
+let layout = 'list';
+try { if (localStorage.getItem('trackerLayout') === 'binder') layout = 'binder'; } catch (e) {}
+const binder = rmBinder({
+  root: document.getElementById('binderView'),
+  gameLabel: g => GAME_LABELS[g] || g,
+  onPick: id => showDetail(id),
+  sortName: () => {
+    const th = document.querySelector(`[onclick="sortBy('${sortKey}')"]`);
+    const name = th ? th.firstChild.textContent.trim() : '';
+    const shown = filterRows(allRows, getFilters()).length;
+    return (name ? 'sorted by ' + name : '') + (shown < allRows.length ? ' · filters on' : '');
+  },
+});
+
+function renderBinder(rows, emptyMsg){
+  if (layout === 'binder') binder.render(rows, selectedId, emptyMsg);
+}
+
+function setLayout(next){
+  layout = next === 'binder' ? 'binder' : 'list';
+  try { localStorage.setItem('trackerLayout', layout); } catch (e) {}
+  showLayout();
+  binder.reset();
+  renderTable();
+}
+function showLayout(){
+  document.getElementById('showList').setAttribute('aria-pressed', layout === 'list' ? 'true' : 'false');
+  document.getElementById('showBinder').setAttribute('aria-pressed', layout === 'binder' ? 'true' : 'false');
+  document.querySelector('.tracker-layout .table-scroll').hidden = layout === 'binder';
+  document.getElementById('binderView').hidden = layout !== 'binder';
+  document.getElementById('colToggle').style.display = layout === 'binder' ? 'none' : '';
 }
 
 function updateSelectAllBox(visibleRows){
@@ -817,7 +775,7 @@ function renderChart(){
   chart = new Chart(document.getElementById('priceChart'), {
     type: 'line',
     data: { labels, datasets: [
-      { label: 'Mid', data: mids, borderColor: '#5865F2', backgroundColor: 'rgba(88,101,242,0.08)', fill: true, tension: 0.25, pointRadius: snaps.length > 45 ? 0 : 2, borderWidth: 2 },
+      { label: 'Mid', data: mids, borderColor: (getComputedStyle(document.documentElement).getPropertyValue('--link').trim()||'#2364A8'), backgroundColor: 'rgba(35,100,168,0.10)', fill: true, tension: 0.25, pointRadius: snaps.length > 45 ? 0 : 2, borderWidth: 2 },
       { label: 'Low', data: lows, borderColor: 'rgba(34,197,94,0.6)', borderDash: [4,3], pointRadius: 0, borderWidth: 1, fill: false },
       { label: 'High', data: highs, borderColor: 'rgba(239,68,68,0.55)', borderDash: [4,3], pointRadius: 0, borderWidth: 1, fill: false },
     ]},
@@ -908,7 +866,7 @@ async function rematchCard(){
   if (!selectedId) return;
   const row = allRows.find(r => r.id === selectedId);
   const label = row ? row.name : 'this card';
-  if (!confirm(`Re-match "${label}"?\n\nThis clears its JustTCG match AND deletes its price history/scores (they belong to whatever card was matched). The next Refresh re-matches it with the improved logic.`)) return;
+  if (!await rmConfirm(`Re-match "${label}"?\n\nThis clears its JustTCG match AND deletes its price history/scores (they belong to whatever card was matched). The next Refresh re-matches it with the improved logic.`)) return;
   const note = document.getElementById('rematchNote');
   try {
     const resp = await fetch('/api/card-tracker/rematch', {
@@ -929,7 +887,7 @@ async function resetHistory(){
   if (!selectedId) return;
   const row = allRows.find(r => r.id === selectedId);
   const label = row ? row.name : 'this card';
-  if (!confirm(`Re-fetch the full price history for "${label}"?\n\nYou usually do not need this any more — every nightly refresh already fills in days this card is missing.\n\nKeeps the current JustTCG match, but DELETES this card's price snapshots and scores so the next Refresh pulls its history from scratch. Any day the price source no longer offers is gone for good.`)) return;
+  if (!await rmConfirm(`Re-fetch the full price history for "${label}"?\n\nYou usually do not need this any more — every nightly refresh already fills in days this card is missing.\n\nKeeps the current JustTCG match, but DELETES this card's price snapshots and scores so the next Refresh pulls its history from scratch. Any day the price source no longer offers is gone for good.`)) return;
   const note = document.getElementById('rematchNote');
   try {
     const resp = await fetch('/api/card-tracker/reset-history', {
@@ -967,7 +925,7 @@ async function refreshData(){
 }
 
 async function resetAllHistory(){
-  if (!confirm('Re-fetch the full price history for EVERY tracked card?\n\nYou usually do not need this any more — every nightly refresh already fills in missing days for every card.\n\nKeeps all JustTCG matches, but DELETES every price snapshot and score collected so far. Days the price source no longer offers will NOT come back.\n\nThis cannot be undone.')) return;
+  if (!await rmConfirm('Re-fetch the full price history for EVERY tracked card?\n\nYou usually do not need this any more — every nightly refresh already fills in missing days for every card.\n\nKeeps all JustTCG matches, but DELETES every price snapshot and score collected so far. Days the price source no longer offers will NOT come back.\n\nThis cannot be undone.')) return;
   const btn = document.getElementById('resetAllHistoryBtn');
   const note = document.getElementById('refreshNote');
   btn.disabled = true;
@@ -997,7 +955,7 @@ async function removeSelected(){
   const note = document.getElementById('selectionNote');
 
   if (catalogMode){
-    if (!confirm(`Remove ${ids.length} card(s) from the tracker?\n\n${preview}\n\n`
+    if (!await rmConfirm(`Remove ${ids.length} card(s) from the tracker?\n\n${preview}\n\n`
                + `This permanently deletes their price history and scores for EVERYONE tracking `
                + `them, not just you, and cannot be undone. Cards seeded from watchlist.py will `
                + `reappear on the next refresh unless also removed from that file.`)) return;
@@ -1021,7 +979,7 @@ async function removeSelected(){
     return;
   }
 
-  if (!confirm(`Remove ${ids.length} card(s) from your portfolio?\n\n${preview}\n\n`
+  if (!await rmConfirm(`Remove ${ids.length} card(s) from your portfolio?\n\n${preview}\n\n`
              + `This only removes them from YOUR portfolio — the price history stays intact `
              + `for anyone else tracking the same card.`)) return;
   try {
@@ -1067,7 +1025,7 @@ async function backdateSelected(days){
           + `Estimated cost: ~${pokeCount * PPT_BACKDATE_CREDIT_COST} PokemonPriceTracker credit(s) `
           + `(${PPT_BACKDATE_CREDIT_COST} per card).`;
   if (opCount) msg += `\n\n${opCount} card(s) from other games in the selection will be skipped.`;
-  if (!confirm(msg)) return;
+  if (!await rmConfirm(msg)) return;
 
   const note = document.getElementById('selectionNote');
   try {
@@ -1277,7 +1235,24 @@ async function addCardToPortfolio(i){
 function updateAddPortfolioCount(){
   const el = document.getElementById('addPortfolioCount');
   if (!el) return;
-  el.textContent = portfolioCardCount == null ? '' : `${portfolioCardCount}/${MAX_PORTFOLIO_CARDS} in your portfolio`;
+  el.textContent = '';
+  if (portfolioCardCount == null) return;
+  // Space left, drawn like a health bar: full and green when there's lots of room.
+  const left = Math.max(0, MAX_PORTFOLIO_CARDS - portfolioCardCount);
+  const frac = MAX_PORTFOLIO_CARDS > 0 ? left / MAX_PORTFOLIO_CARDS : 0;
+  const row = document.createElement('span');
+  row.className = 'rm-meter-row';
+  const a = document.createElement('span'); a.textContent = 'Space left';
+  const b = document.createElement('span'); b.textContent = `${left} of ${MAX_PORTFOLIO_CARDS}`;
+  row.appendChild(a); row.appendChild(b);
+  const bar = document.createElement('span');
+  bar.className = 'rm-meter' + (frac >= 0.3 ? '' : frac >= 0.1 ? ' mid' : ' low');
+  bar.setAttribute('role', 'img');
+  bar.setAttribute('aria-label', `${portfolioCardCount} of ${MAX_PORTFOLIO_CARDS} portfolio spaces used, ${left} left`);
+  const fill = document.createElement('b');
+  fill.style.width = (frac * 100).toFixed(1) + '%';
+  bar.appendChild(fill);
+  el.appendChild(row); el.appendChild(bar);
 }
 
 // Set import moved to /tracker-admin (Tracker Management) — admins and
@@ -1299,12 +1274,13 @@ async function showNextScheduled(){
 }
 
 updateCatalogOnlyVisibility();
+showLayout();
 (async function init(){
   await loadColumnPrefs();   // must resolve before the first render, or a saved preference flashes the default first
   await load();
   showNextScheduled();
 })();
-(function(){var btn=document.getElementById('themeToggle');function upd(){if(!btn)return;var d=document.documentElement.getAttribute('data-theme')==='dark';btn.textContent=d?'☀️':'🌙';btn.title=d?'Light mode':'Dark mode';}window.toggleTheme=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';var n=d?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('theme',n);upd();if(selectedId)showDetail(selectedId);};upd();})();
+document.addEventListener('themechange',function(){if(selectedId)showDetail(selectedId);});
 </script>
 <script>
 // Admin Tools / Columns dropdowns — click the button to open, click anywhere
