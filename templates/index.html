@@ -192,6 +192,11 @@
   .rm-odds-head h2 { margin:0; font-size:17px; font-weight:900; color:var(--ink); }
   .rm-odds-head span { font-size:13px; font-weight:700; color:var(--ink-3); }
   .rm-odds-msg { margin:0; font-size:15px; line-height:1.5; color:var(--ink-2); }
+  .rm-odds-head .rm-step output { min-width: 128px; }
+  .rm-fc-item .rm-meter-row span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rm-fc-item .rm-meter-row span:last-child { flex:none; }
+  .rm-fc-when { margin-top:3px; font-size:13px; font-weight:700; color:var(--ink-3); }
+  .rm-odds-foot { margin:0; font-size:13px; line-height:1.45; color:var(--ink-3); }
   @media (max-width: 600px) { .rm-area-card .rm-map { height: 240px; } .rm-area-card .rm-town { min-width: 0; padding: 5px 8px; } .rm-area-card .rm-town b { font-size: 12px; } .rm-map-strip em { display:none; } }
 </style>
 <script src="/static/csrf.js"></script>
@@ -239,10 +244,18 @@
         </div>
         <div class="rm-map-extra" id="areaExtra"></div>
       </section>
-      {% if max_position > 1 %}
+      {% if show_forecast %}
       <section class="rm-panel rm-odds" aria-labelledby="oddsTitle">
-        <div class="rm-odds-head"><h2 id="oddsTitle">Odds of a restock</h2><span id="oddsNote"></span></div>
+        <div class="rm-odds-head">
+          <h2 id="oddsTitle">Restock forecast</h2>
+          <div class="rm-step">
+            <button type="button" id="fcPrev" aria-label="Previous day" onclick="stepForecastDay(-1)"><span class="rm-tri-l"></span></button>
+            <output id="fcDay" aria-live="polite"></output>
+            <button type="button" id="fcNext" aria-label="Next day" onclick="stepForecastDay(1)"><span class="rm-tri-r"></span></button>
+          </div>
+        </div>
         <div id="oddsBody"></div>
+        <p class="rm-odds-foot" id="oddsNote"></p>
       </section>
       {% endif %}
     </div>
@@ -558,41 +571,68 @@ function selectArea(code){
   loadLocations().then(()=>fetchData());
 }
 
-// ── Odds of a restock (only on the page for viewers who can see more than a week). ──
+// ── Restock forecast: ava_bot's nightly forecast, premium members only (the
+//    section isn't on the page for anyone else, and the API refuses them). ──
+const FC_DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const FC_SHOW=6;
+const FC_TODAY=(new Date().getDay()+6)%7;      // Monday = 0, like the bot
+let fcDay=FC_TODAY, fcData=null;
+async function loadForecasts(){
+  if(!document.getElementById("oddsBody")) return;
+  try{
+    const r=await fetch("/api/restock-forecasts");
+    fcData=r.ok?await r.json():{ready:false,forecasts:[]};
+  }catch(e){ fcData={ready:false,forecasts:[]}; }
+  renderOdds();
+}
+function stepForecastDay(d){ fcDay=(fcDay+d+7)%7; renderOdds(); }
+// The bot's busiest single hour ("5pm–6pm") can sit outside its busiest time
+// of day; only mention the hour when the two agree, so the line never contradicts itself.
+const FC_BLOCKS={Morning:[0,12],Afternoon:[12,17],Evening:[17,24]};
+function fcHourInBlock(hours,block){
+  const m=/^(\d{1,2})\s*(am|pm)/i.exec(hours||""); const b=FC_BLOCKS[block];
+  if(!m||!b) return false;
+  const h=(Number(m[1])%12)+(m[2].toLowerCase()==="pm"?12:0);
+  return h>=b[0]&&h<b[1];
+}
 function renderOdds(){
   const body=document.getElementById("oddsBody");
   if(!body) return;
   const note=document.getElementById("oddsNote");
   body.replaceChildren();
+  document.getElementById("fcDay").textContent=FC_DAYS[fcDay]+(fcDay===FC_TODAY?" (today)":"");
   const say=(t)=>{ const p=document.createElement("p"); p.className="rm-odds-msg"; p.textContent=t; body.appendChild(p); };
-  if(currentWeeks<2){ note.textContent=""; say("Set How far back to 2 weeks or more to see how often each time of day gets a restock."); return; }
-  const weeks=Math.round((PERIOD_DAYS[currentWeeks]||14)/7);
-  note.textContent=`Your stores · last ${weeks} weeks`;
-  if(!selectedLocs.size){ say("Pick some locations to see the odds for your stores."); return; }
-  const today=new Date(); today.setHours(0,0,0,0);
-  const hit={Morning:new Set(),Afternoon:new Set(),Evening:new Set()};
-  rawData.forEach(r=>{
-    if(r.region!==currentRegion||!selectedLocs.has(`${r.store}||${r.location}`)||!hit[r.slot]) return;
-    const d=new Date(r.date+"T00:00:00");
-    const w=Math.floor((today-d)/(7*864e5));
-    if(w>=0&&w<weeks) hit[r.slot].add(w);
-  });
-  [["Mornings","Morning"],["Afternoons","Afternoon"],["Evenings","Evening"]].forEach(([label,slot])=>{
-    const n=hit[slot].size, ratio=n/weeks;
-    const wrap=document.createElement("div"); wrap.className="rm-odds-item";
+  note.textContent="The chance a store restocks on that day of the week, from the last 6 months of reports. The same forecast as Ava's in Discord, updated every night.";
+  if(!fcData){ say("Loading the forecast…"); return; }
+  const inArea=(fcData.forecasts||[]).filter(f=>f.region===currentRegion);
+  if(!inArea.length){ say(fcData.ready?"No forecast for this area yet. Stores need at least two restocks in the last 6 months.":"The forecast isn't ready yet. It's worked out every night."); return; }
+  const mine=selectedLocs.size?inArea.filter(f=>selectedLocs.has(`${f.store}||${f.location}`)):inArea;
+  if(!mine.length){ say("None of the locations you picked have a forecast yet."); return; }
+  const rows=mine.map(f=>({f,d:(f.days||[]).find(x=>x.dow===fcDay)||{pct:0}}))
+    .sort((a,b)=>(b.d.pct||0)-(a.d.pct||0));
+  rows.slice(0,FC_SHOW).forEach(({f,d})=>{
+    const pct=Math.max(0,Math.min(100,Number(d.pct)||0));
+    const wrap=document.createElement("div"); wrap.className="rm-odds-item rm-fc-item";
     const row=document.createElement("div"); row.className="rm-meter-row";
-    const a=document.createElement("span"); a.textContent=label;
-    const b=document.createElement("span"); b.textContent=`${n} of ${weeks} weeks`;
+    const a=document.createElement("span"); a.textContent=`${f.store} · ${f.location}`; a.title=a.textContent;
+    const b=document.createElement("span"); b.textContent=`${pct}%`;
     row.append(a,b);
-    const m=document.createElement("div"); m.className="rm-meter"+(ratio>=0.6?"":ratio>=0.3?" mid":" low");
-    m.setAttribute("role","img"); m.setAttribute("aria-label",`${label}: a restock in ${n} of ${weeks} weeks`);
-    const fill=document.createElement("b"); fill.style.width=`calc(${Math.round(ratio*100)}% - 4px)`;
-    if(n===0) fill.style.display="none";
+    const m=document.createElement("div"); m.className="rm-meter"+(pct>=50?"":pct>=25?" mid":" low");
+    m.setAttribute("role","img");
+    m.setAttribute("aria-label",`${f.store} ${f.location}: ${pct}% chance of a restock on a ${FC_DAYS[fcDay]}`);
+    const fill=document.createElement("b"); fill.style.width=`calc(${pct}% - 4px)`;
+    if(pct===0) fill.style.display="none";
     m.appendChild(fill);
-    wrap.append(row,m); body.appendChild(wrap);
+    wrap.append(row,m);
+    if(pct>0&&d.block){
+      const w=document.createElement("div"); w.className="rm-fc-when";
+      w.textContent=`Usually in the ${d.block.toLowerCase()}`+(fcHourInBlock(d.hours,d.block)?`, most often ${d.hours}`:"");
+      wrap.appendChild(w);
+    }
+    body.appendChild(wrap);
   });
+  if(rows.length>FC_SHOW) say(`${rows.length-FC_SHOW} more ${rows.length-FC_SHOW===1?"store has":"stores have"} a lower chance.`);
 }
-
 async function loadLocations(){
   try {
     const [locResp, prefResp] = await Promise.all([
@@ -1072,6 +1112,7 @@ async function loadRegions(){
 }
 syncPeriodStep();
 loadRegions().then(()=>loadLocations()).then(()=>fetchData());
+loadForecasts();
 setInterval(()=>{ if(document.visibilityState==="visible") fetchData(); }, 120_000);
 guardWatermark();
 document.addEventListener('themechange',function(){requestAnimationFrame(drawWatermark);});

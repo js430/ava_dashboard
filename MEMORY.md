@@ -3,6 +3,16 @@ Decision log for ava_dashboard. Read this at the start of every session.
 
 ---
 
+## 2026-12-01 — Restocks shows ava_bot's forecast, premium members only (replaces the odds meters)
+
+Jeffrey asked to replace round 3's simple odds meters (weeks with a restock per time of day) with the bot's real restock forecast, hidden completely from anyone without the premium roles. He chose: **the bot saves a forecast for every store each night** (rejected: the dashboard copying the bot's formula — two copies to keep in step; reading `prediction_cache` — only filled when someone asks in Discord, and no longer written since ava_bot 10e6ac5). Who sees it: **premium Discord roles only** (plus admins) — not regional viewers, paid web accounts, demo or guests.
+- Bot side: new bot-owned table `restock_forecasts`, logged in `ava_bot/MEMORY.md` (2026-12-01, branch `claude/nightly-forecasts`); columns in `Reference/data-system.md`.
+- `/api/restock-forecasts` uses `get_current_user` (refuses demo, which includes regional viewers), and the index route passes `show_forecast = allowed_regions(request) is None`, so the panel isn't even on the page for anyone else. If the table doesn't exist yet the API answers `ready: false` and the panel says the forecast isn't ready.
+- Panel: one day at a time (◀ day ▶, starts on today), the area's stores, narrowed to your picked locations, highest chance first, top 6. "Usually in the morning, most often 7am–8am" — the hour is left out when the bot's busiest hour falls outside its busiest time of day, so the line never contradicts itself.
+- Replaces the round 3 "Odds of a restock" decision below (`{% if max_position > 1 %}` gate and the client-side weeks count are gone).
+
+---
+
 ## 2026-11-30 — Region Map round 3: game-inspired pieces (branch ui-region-map)
 
 Jeffrey asked for more distinctive pieces drawn from the first three Pokémon generations' games (influence only, no art/names). From a canvas of 16 (claude.ai/artifact/MLXJUkiBq15E3KkztHcetg, page "round3") he picked 11, all built:
