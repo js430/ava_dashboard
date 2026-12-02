@@ -39,11 +39,7 @@
   .label { font-size: 13px; color: var(--ink-3); margin-bottom: 5px; display: block; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .row > div { flex: 1; min-width: 120px; }
-  input[type=text], input[type=number], select { width: 100%; font-size: 13px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-family: inherit; }
-  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-  .btn { font-size: 13px; height: 30px; padding: 0 12px; border: none; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; font-family: inherit; }
-  .btn:disabled { opacity: .6; cursor: not-allowed; }
-  .btn-plain { background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); font-weight: 400; }
+  input[type=text], input[type=number], select { width: 100%; }
 
   table.grades { border-collapse: collapse; width: 100%; font-size: 13px; }
   table.grades th { font-size: 13px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); }
@@ -214,7 +210,7 @@
             </div>
 
             <div class="scan-controls" id="scanControlsIdle">
-              <button class="btn" onclick="openScanCamera()" type="button">Open camera</button>
+              <button class="btn btn-primary" onclick="openScanCamera()" type="button">Open camera</button>
               <button class="btn btn-plain" onclick="document.getElementById('scanFileInput').click()" type="button">Upload photo</button>
               <input type="file" id="scanFileInput" accept="image/*" style="display:none" onchange="handleScanFile(event)">
             </div>
@@ -229,7 +225,7 @@
             </div>
             <div class="scan-controls" id="scanControlsReview" style="display:none">
               <button class="btn btn-plain" onclick="retakeScan()" type="button">Retake</button>
-              <button class="btn" id="scanIdentifyBtn" onclick="identifyScannedCard()" type="button">Identify card</button>
+              <button class="btn btn-primary" id="scanIdentifyBtn" onclick="identifyScannedCard()" type="button">Identify card</button>
             </div>
 
             <div class="scan-status-line" id="scanStatusLine" style="display:none"></div>
@@ -280,7 +276,7 @@
               <select id="cardSelect" onchange="onCardChange()" disabled><option value="">Choose a set first</option></select>
             </div>
             <div style="flex:0 0 auto; display:flex; align-items:flex-end">
-              <button class="btn" id="lookupBtn" onclick="lookup()">Look up prices</button>
+              <button class="btn btn-primary" id="lookupBtn" onclick="lookup()">Look up prices</button>
             </div>
           </div>
           <details style="margin-top:2px">

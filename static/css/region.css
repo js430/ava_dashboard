@@ -187,18 +187,7 @@ html[data-theme="dark"] .rm-stop.on i { background: var(--hl); border-color: var
 .rm-stop.rm-staff i { border-style: dotted; }
 
 .rm-right { display: flex; align-items: center; gap: 10px; flex: none; margin-left: auto; }
-.rm-btn-quiet {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
-  border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface-2);
-  color: var(--ink); font-weight: 700; font-size: 13px; text-decoration: none; cursor: pointer; white-space: nowrap;
-}
-.rm-btn-quiet:hover { background: var(--surface-3); }
-.rm-btn-solid {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
-  border-radius: var(--r-sm); border: none; background: var(--accent); color: var(--accent-ink);
-  font-weight: 800; font-size: 14px; text-decoration: none; cursor: pointer; white-space: nowrap;
-}
-.rm-btn-solid:hover { background: var(--accent-hover); }
+/* .rm-btn-quiet and .rm-btn-solid live in the Controls section at the end. */
 .rm-theme .rm-night, html[data-theme="dark"] .rm-theme .rm-day { display: none; }
 html[data-theme="dark"] .rm-theme .rm-night { display: inline-flex; }
 .rm-theme span { align-items: center; gap: 6px; }
@@ -416,14 +405,15 @@ body.rm-public { margin: 0; min-height: 100vh; background: var(--bg); color: var
 /* ── Round 3 field kit ─────────────────────────────────── */
 
 /* Time-of-day switch: Morning / Day / Night, in the top bar. */
-.rm-tod { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface-3); }
+.rm-tod { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-3); border: 1.5px solid var(--line-2); }
 .rm-tod button {
-  width: 40px; height: 36px; border: none; border-radius: 9px; background: transparent; color: var(--ink-3);
+  width: 40px; height: 34px; border: 2px solid transparent; border-radius: 999px; background: transparent; color: var(--ink-3);
   display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
 }
 .rm-tod button:hover { color: var(--ink); }
-.rm-tod button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(31,42,68,.22); }
-.rm-tod.auto button[aria-pressed="true"] { box-shadow: 0 1px 3px rgba(31,42,68,.22), inset 0 0 0 1.5px var(--ink-3); }
+.rm-tod button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: var(--ctl-rim); box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3.5px var(--ctl-rim); }
+/* "Follow the clock" is on: the picked look gets a dashed frame instead. */
+.rm-tod.auto button[aria-pressed="true"] { border-style: dashed; box-shadow: none; }
 @media (max-width: 860px) { .rm-top .rm-tod { display: none; } }
 .rm-tod-auto { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; font-weight: 700; font-size: 15px; color: var(--ink); }
 .rm-tod-auto input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
@@ -494,11 +484,13 @@ html[data-theme="dark"] .rm-meter::after { background: repeating-linear-gradient
 /* Arrow settings: step through choices instead of a slider or dropdown. */
 .rm-step { display: inline-flex; align-items: center; gap: 6px; }
 .rm-step button {
-  width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2);
+  width: var(--ctl-h); height: var(--ctl-h); border-radius: 50%; border: 2px solid var(--ctl-rim); background: var(--surface);
   color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex: none;
+  box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3.5px var(--ctl-rim); transition: transform .12s ease, box-shadow .12s ease;
 }
-.rm-step button:hover:not(:disabled) { background: var(--surface-3); }
-.rm-step button:disabled { opacity: .35; cursor: default; }
+.rm-step button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3.5px var(--ctl-rim), 0 5px 12px var(--ctl-lift); }
+.rm-step button:active:not(:disabled) { transform: translateY(1px) scale(.97); }
+.rm-step button:disabled { border: 2px dashed var(--line-2); box-shadow: none; background: var(--surface-3); color: var(--ink-4); cursor: default; }
 .rm-step output { min-width: 112px; text-align: center; font-weight: 900; font-size: 15px; color: var(--ink); }
 .rm-tri-l, .rm-tri-r { display: inline-block; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .rm-tri-l { border-right: 8px solid currentColor; }
@@ -557,9 +549,6 @@ html[data-theme="dark"] .rm-meter::after { background: repeating-linear-gradient
 .rm-binder-sub { font-size: 13px; font-weight: 700; color: var(--ink-3); }
 .rm-binder-empty { padding: 28px; text-align: center; font-weight: 700; color: #1F2A44; }
 @media (max-width: 860px) { .rm-binder-rings, .rm-binder-page.second { display: none; } .rm-binder { padding: 8px; } .rm-binder-page { padding: 8px; gap: 6px; } }
-.rm-viewswitch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-3); }
-.rm-viewswitch button { min-height: 34px; padding: 0 12px; border: none; border-radius: 8px; background: none; color: var(--ink-3); font-weight: 800; font-size: 14px; cursor: pointer; }
-.rm-viewswitch button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(31,42,68,.2); }
 
 /* Alerts as contact cards. */
 .rm-contacts { display: flex; flex-direction: column; gap: 8px; }
@@ -588,3 +577,169 @@ html[data-theme="dark"] .rm-meter::after { background: repeating-linear-gradient
 .rm-binder-view { padding: 14px 16px 16px; }
 @media (max-width: 860px) { .rm-pocket-art { aspect-ratio: 1 / 1; } .rm-pocket-score { font-size: 11px; padding: 2px 5px; } .rm-pocket-row { flex-wrap: wrap; } }
 @media (max-width: 860px) { .rm-switch { flex: 1 1 100%; width: 100%; box-sizing: border-box; } }
+
+
+/* ── Round 4 · Controls: "Framed" ─────────────────────────────
+   One set of buttons, fields and pickers for every page: pill shapes
+   wearing the Field notes double outline. Hover lifts a button a little;
+   the keyboard gets the yellow "you are here" halo. Pages keep only
+   layout (width, margins) in their own styles, never the look.
+
+   Sizes: 40px on desktop, 44px on phones. The compact size (.btn-sm,
+   toolbar buttons) is 34px on desktop and 40px on phones. */
+:root { --ctl-h: 40px; --ctl-h-sm: 34px; --ctl-rim: var(--ink); --ctl-lift: rgba(31,42,68,.2); }
+html[data-theme="dark"] { --ctl-rim: #9AA6C6; --ctl-lift: rgba(0,0,0,.5); }
+@media (max-width: 768px) { :root { --ctl-h: 44px; --ctl-h-sm: 40px; } }
+
+/* Buttons. Plain .btn is the outlined (secondary) one; .btn-primary is
+   filled. The older page names are kept as aliases. */
+.btn, .btn-plain, .btn-quiet, .btn-ghost, .btn-scratch, .btn-trade,
+.btn-primary, .btn-spin, .btn-danger, .refresh-btn, .rm-btn-quiet, .rm-btn-solid {
+  --b-bg: var(--surface); --b-ink: var(--ink); --b-edge: var(--ctl-rim);
+  --b-inner: var(--b-bg); --b-hair: var(--ctl-rim); --b-glow: 0 0 0 0 transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-sizing: border-box; min-height: var(--ctl-h); height: auto; padding: 0 18px; margin: 0;
+  border: 2px solid var(--b-edge); border-radius: 999px; background: var(--b-bg); color: var(--b-ink);
+  box-shadow: inset 0 0 0 2px var(--b-inner), inset 0 0 0 3.5px var(--b-hair), var(--b-glow);
+  font: inherit; font-size: 14px; font-weight: 800; line-height: 1.15; letter-spacing: 0;
+  text-decoration: none; white-space: nowrap; cursor: pointer; opacity: 1;
+  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+}
+.btn-primary, .btn-spin, .refresh-btn, .rm-btn-solid {
+  --b-bg: var(--accent); --b-ink: var(--accent-ink); --b-edge: var(--accent); --b-hair: rgba(255,255,255,.75);
+}
+.btn-danger { --b-ink: var(--bad); --b-edge: var(--bad-solid); --b-hair: var(--bad-solid); }
+
+:is(.btn, .btn-plain, .btn-quiet, .btn-ghost, .btn-scratch, .btn-trade, .btn-primary, .btn-spin, .btn-danger, .refresh-btn, .rm-btn-quiet, .rm-btn-solid):hover:not(:disabled) {
+  transform: translateY(-1px); --b-glow: 0 5px 12px var(--ctl-lift);
+}
+:is(.btn-primary, .btn-spin, .refresh-btn, .rm-btn-solid):hover:not(:disabled) { --b-bg: var(--accent-hover); --b-edge: var(--accent-hover); }
+.btn-danger:hover:not(:disabled) { --b-bg: var(--bad-bg); }
+:is(.btn, .btn-plain, .btn-quiet, .btn-ghost, .btn-scratch, .btn-trade, .btn-primary, .btn-spin, .btn-danger, .refresh-btn, .rm-btn-quiet, .rm-btn-solid):active:not(:disabled) {
+  transform: translateY(1px) scale(.97); --b-glow: 0 0 0 0 transparent;
+}
+:is(.btn, .btn-plain, .btn-quiet, .btn-ghost, .btn-scratch, .btn-trade, .btn-primary, .btn-spin, .btn-danger, .refresh-btn, .rm-btn-quiet, .rm-btn-solid):focus-visible {
+  --b-glow: 0 0 0 4px var(--hl); outline: 2.5px solid var(--link); outline-offset: 5px;
+}
+/* Not ready yet: dashed and grey, whatever the button's colour. */
+:is(.btn, .btn-plain, .btn-quiet, .btn-ghost, .btn-scratch, .btn-trade, .btn-primary, .btn-spin, .btn-danger, .refresh-btn, .rm-btn-quiet, .rm-btn-solid):disabled {
+  --b-bg: var(--surface-3); --b-ink: var(--ink-4); --b-edge: var(--line-2); --b-hair: transparent;
+  border-style: dashed; cursor: not-allowed; transform: none;
+}
+.btn-sm, .refresh-btn { min-height: var(--ctl-h-sm); padding: 0 14px; font-size: 13px; }
+.btn-block { display: flex; width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .btn-plain, .btn-quiet, .btn-ghost, .btn-scratch, .btn-trade, .btn-primary, .btn-spin, .btn-danger, .refresh-btn, .rm-btn-quiet, .rm-btn-solid) { transition: none; transform: none !important; }
+}
+
+/* Text-only button ("Clear filters"). */
+.clear-filters-btn {
+  display: inline-flex; align-items: center; min-height: var(--ctl-h-sm); padding: 0 8px; margin: 0;
+  border: none; border-radius: 10px; background: none; color: var(--link); cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
+.clear-filters-btn:hover { background: var(--surface-3); }
+
+/* Pick one: a pill track; the picked one wears the double outline. */
+.btn-group, .view-toggle, .rm-viewswitch, .seg {
+  display: inline-flex; gap: 2px; padding: 3px; box-sizing: border-box; max-width: 100%;
+  border: 1.5px solid var(--line-2); border-radius: 999px; background: var(--surface-3);
+}
+/* Long tracks scroll sideways on phones; the cut-off last choice shows there's more. */
+.btn-group, .view-toggle, .rm-viewswitch, .seg { scrollbar-width: none; }
+.btn-group::-webkit-scrollbar, .view-toggle::-webkit-scrollbar, .rm-viewswitch::-webkit-scrollbar, .seg::-webkit-scrollbar { display: none; }
+.btn-group button, .view-toggle button, .rm-viewswitch button, .seg button {
+  min-height: calc(var(--ctl-h) - 9px); height: auto; padding: 0 14px; margin: 0; flex-shrink: 0;
+  border: 2px solid transparent; border-radius: 999px; background: transparent; color: var(--ink-3);
+  font: inherit; font-size: 13px; font-weight: 800; white-space: nowrap; cursor: pointer; box-shadow: none;
+}
+.btn-group button:hover, .view-toggle button:hover, .rm-viewswitch button:hover, .seg button:hover { color: var(--ink); }
+.btn-group button.active, .view-toggle button.on, .rm-viewswitch button[aria-pressed="true"], .seg button.on {
+  background: var(--surface); color: var(--ink); border-color: var(--ctl-rim);
+  box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3.5px var(--ctl-rim);
+}
+
+/* Tabs: pills; the open one is filled. */
+.cat-tab {
+  display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box;
+  min-height: var(--ctl-h); padding: 0 16px; margin: 0;
+  border: 1.5px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--ink-2);
+  font: inherit; font-size: 14px; font-weight: 800; white-space: nowrap; cursor: pointer;
+}
+.cat-tab:hover { border-color: var(--ctl-rim); color: var(--ink); }
+.cat-tab.on, .cat-tab.active {
+  background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3.5px rgba(255,255,255,.75);
+}
+
+/* Fields. :where() keeps these at zero weight, so a page's own sizing for
+   a special field (a price box inside a table, say) still wins. */
+:where(input:not([type]), input[type=text], input[type=search], input[type=number], input[type=email],
+       input[type=url], input[type=tel], input[type=date], input[type=datetime-local], input[type=password], select, textarea) {
+  box-sizing: border-box; max-width: 100%;
+  border: 2px solid var(--line-2); border-radius: 14px; background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 600;
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+:where(input:not([type]), input[type=text], input[type=search], input[type=number], input[type=email],
+       input[type=url], input[type=tel], input[type=date], input[type=datetime-local], input[type=password], select) {
+  height: var(--ctl-h); padding: 0 14px;
+}
+:where(textarea) { padding: 10px 14px; line-height: 1.45; }
+/* Hint text: same readable grey, but regular weight so it never looks like a typed value. */
+:where(input, select, textarea)::placeholder { color: var(--ink-3); font-weight: 400; opacity: 1; }
+:where(input:not([type]), input[type=text], input[type=search], input[type=number], input[type=email],
+       input[type=url], input[type=tel], input[type=date], input[type=datetime-local], input[type=password], select, textarea):hover:not(:disabled) {
+  border-color: var(--ink-3);
+}
+:where(input:not([type]), input[type=text], input[type=search], input[type=number], input[type=email],
+       input[type=url], input[type=tel], input[type=date], input[type=datetime-local], input[type=password], select, textarea):focus {
+  border-color: var(--ctl-rim); outline: 2.5px solid var(--link); outline-offset: 4px;
+  box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3.5px var(--ctl-rim), 0 0 0 4px var(--hl);
+}
+:where(input, select, textarea):disabled { background: var(--surface-3); color: var(--ink-4); border-style: dashed; cursor: not-allowed; }
+:where(input, select, textarea)[aria-invalid="true"] { border-color: var(--bad-solid); }
+
+/* Tick boxes and round choices. Sizes set by a page still apply; the tick
+   scales with the box. */
+:where(input[type=checkbox]:not([hidden]), input[type=radio]:not([hidden])) {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; flex: none;
+  width: 20px; height: 20px; margin: 0; display: inline-grid; place-items: center; vertical-align: middle;
+  border: 2px solid var(--ctl-rim); background: var(--surface); cursor: pointer;
+}
+:where(input[type=checkbox]) { border-radius: 30%; }
+:where(input[type=radio]) { border-radius: 50%; }
+:where(input[type=checkbox], input[type=radio]):is(:checked, :indeterminate) { background: var(--accent); border-color: var(--accent); }
+:where(input[type=checkbox]):checked::after {
+  content: ""; box-sizing: border-box; width: 32%; height: 58%;
+  border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: translateY(-12%) rotate(45deg);
+}
+:where(input[type=checkbox]):indeterminate::after { content: ""; width: 55%; height: 2px; background: var(--accent-ink); border-radius: 1px; }
+:where(input[type=radio]):checked::after { content: ""; width: 40%; height: 40%; border-radius: 50%; background: var(--accent-ink); }
+:where(input[type=checkbox], input[type=radio]):disabled { opacity: .45; cursor: not-allowed; }
+
+/* Sliders: a framed track and a framed knob. */
+:where(input[type=range]) { -webkit-appearance: none; appearance: none; height: 28px; margin: 0; background: transparent; cursor: pointer; }
+:where(input[type=range])::-webkit-slider-runnable-track {
+  box-sizing: border-box; height: 12px; border-radius: 999px; border: 2px solid var(--ctl-rim); background: var(--surface-3);
+}
+:where(input[type=range])::-moz-range-track {
+  box-sizing: border-box; height: 12px; border-radius: 999px; border: 2px solid var(--ctl-rim); background: var(--surface-3);
+}
+:where(input[type=range])::-moz-range-progress { height: 8px; border-radius: 999px; background: var(--accent); }
+:where(input[type=range])::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 24px; height: 24px; margin-top: -8px;
+  border-radius: 50%; border: 2px solid var(--ctl-rim); background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3.5px var(--ctl-rim);
+}
+:where(input[type=range])::-moz-range-thumb {
+  box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ctl-rim); background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 3.5px var(--ctl-rim);
+}
+:where(input[type=range]):focus-visible { outline: 2.5px solid var(--link); outline-offset: 3px; border-radius: 999px; }
+
+/* The styles above give these a display value, which would otherwise beat
+   the hidden attribute. Keep hidden meaning hidden. */
+:is(.btn, .btn-plain, .btn-quiet, .btn-ghost, .btn-scratch, .btn-trade, .btn-primary, .btn-spin, .btn-danger,
+    .refresh-btn, .rm-btn-quiet, .rm-btn-solid, .clear-filters-btn, .btn-group, .view-toggle, .rm-viewswitch, .seg, .cat-tab)[hidden] { display: none; }

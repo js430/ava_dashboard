@@ -59,7 +59,7 @@
   .sg-btn:hover { text-decoration: underline; }
   .store-group-items { padding: 0 0 4px 0; }
   .loc-item { display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 28px; font-size: 13px; color: var(--ink-2); }
-  .loc-item input[type=checkbox] { width: 14px; height: 14px; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
+  .loc-item input[type=checkbox] { width: 16px; height: 16px; }
   .loc-link { color: var(--ink-2); text-decoration: none; flex: 1; line-height: 1.4; }
   .loc-link.has-link { color: var(--link); }
   .loc-link.has-link:hover { text-decoration: underline; }
@@ -70,12 +70,6 @@
   .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
   .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .controls label { font-size: 13px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
-  .btn-group { display: flex; }
-  .btn-group button { font-size: 13px; height: 30px; padding: 0 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; transition: background 0.1s; white-space: nowrap; }
-  .btn-group button:first-child { border-radius: 8px 0 0 8px; }
-  .btn-group button:last-child  { border-radius: 0 8px 8px 0; }
-  .btn-group button:not(:first-child) { border-left: none; }
-  .btn-group button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .ctrl-divider { width: 100%; height: 1px; background: var(--surface-3); }
   .loading-msg { font-size: 13px; color: var(--ink-3); }
 
@@ -153,7 +147,6 @@
     .controls { padding: 10px 12px; gap: 8px; }
     .ctrl-row { width: 100%; }
     .btn-group { overflow-x: auto; -webkit-overflow-scrolling: touch; flex-shrink: 1; }
-    .btn-group button { font-size: 13px; height: 28px; padding: 0 8px; flex-shrink: 0; }
     .slider-row input[type=range] { width: 220px; }
     .slider-ticks { width: 220px; }
     .table-card { padding: 8px; }
@@ -186,7 +179,7 @@
   #areaRoads .rm-road-dash { stroke: #fff; }
   html[data-theme="dark"] #areaRoads .rm-road { stroke: #3A4A6A; }
   html[data-theme="dark"] #areaRoads .rm-road-dash { stroke: #56678C; }
-  .rm-map-extra .rm-btn-quiet.on, .rm-map-extra .rm-btn-quiet[aria-pressed="true"] { background: var(--hl); color: #1F2A44; border-color: var(--ink); }
+  .rm-map-extra .rm-btn-quiet.on, .rm-map-extra .rm-btn-quiet[aria-pressed="true"] { --b-bg: var(--hl); --b-ink: #1F2A44; --b-edge: #1F2A44; --b-hair: #1F2A44; }
   .rm-odds { flex: 1 1 280px; padding: 16px 18px; display:flex; flex-direction:column; gap:14px; }
   .rm-odds-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
   .rm-odds-head h2 { margin:0; font-size:17px; font-weight:900; color:var(--ink); }
