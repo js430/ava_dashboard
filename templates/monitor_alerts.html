@@ -526,7 +526,7 @@ function drawAlerts() {
           (a.match_all ? '<span class="tag all">Everything</span>' : esc(a.keyword)) +
           (a.enabled ? '' : ' <span class="tag paused">Paused</span>') +
         '</div>' +
-        '<div class="rm-contact-when">' + (a.enabled ? 'Calls you about ' : 'Would call you about ') +
+        '<div class="rm-contact-when">' + (a.enabled ? 'Pings you about ' : 'Would ping you about ') +
           what + ' ' + where + cap + '</div>' +
         (excludes.length
           ? '<div class="except-row">except ' +
