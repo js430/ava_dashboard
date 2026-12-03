@@ -63,8 +63,7 @@
 
   /* Filter bar */
   .filter-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .filter-bar input { font-size: 13px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 200px; }
-  .filter-bar select { font-size: 13px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .filter-bar input { width: 200px; }
   .count-label { font-size: 13px; color: var(--ink-4); }
 
   .empty { text-align: center; padding: 40px; color: var(--ink-4); font-size: 14px; }
@@ -112,18 +111,14 @@
   .field { margin-bottom: 16px; }
   .label { display: block; font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
   .label-soft { color: var(--ink-4); }
-  .field input[type=text] { width: 100%; font-size: 13px; height: 34px;
-    padding: 0 10px; border: 1px solid var(--line); border-radius: 10px;
-    background: var(--surface); color: var(--ink); font-family: inherit; }
-  .field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .field input[type=text] { width: 100%; }
   .hint { font-size: 11.5px; color: var(--ink-4); line-height: 1.5; margin-top: 6px; }
 
   /* One channel per row. 26 of them would otherwise make the composer far
      taller than the table beside it, hence the scroll. */
   .all-row { display: flex; align-items: center; gap: 8px; margin-top: 9px;
              font-size: 12.5px; color: var(--ink-3); cursor: pointer; }
-  .all-row input { width: 15px; height: 15px; accent-color: var(--accent);
-                   flex: none; cursor: pointer; }
+  .all-row input { width: 18px; height: 18px; }
   .all-row strong { color: var(--ink); }
   #aKeyword:disabled { background: var(--bg); color: var(--ink-4); cursor: not-allowed; }
   .tag.all { background: var(--accent-soft); color: var(--link); border-color: var(--accent-line);
@@ -136,38 +131,24 @@
   .chan-row:last-child { border-bottom: none; }
   .chan-row:hover { background: var(--surface-2); }
   .chan-row.on { background: var(--accent-soft); color: var(--ink-2); font-weight: 500; }
-  .chan-row input { width: 15px; height: 15px; accent-color: var(--accent);
-                    flex: none; cursor: pointer; }
+  .chan-row input { width: 18px; height: 18px; }
   .link-btn { background: none; border: none; padding: 0; margin-left: 6px;
               font-family: inherit; font-size: 11.5px; color: var(--link);
               cursor: pointer; text-decoration: underline; }
   .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { font-family: inherit; font-size: 13px; font-weight: 500;
-          padding: 6px 11px; border-radius: 999px; cursor: pointer;
-          border: 1px solid var(--line); background: var(--surface); color: var(--ink-3); }
-  .chip:hover { border-color: var(--accent); }
-  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip { display: inline-flex; align-items: center; box-sizing: border-box; min-height: var(--ctl-h-sm); padding: 0 14px;
+          font: inherit; font-size: 13px; font-weight: 800; border-radius: 999px; cursor: pointer; user-select: none;
+          border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+  .chip:hover { border-color: var(--ctl-rim); color: var(--ink); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+             box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3.5px rgba(255,255,255,.75); }
   .chip-none { font-size: 13px; color: var(--ink-4); }
 
-  .seg { display: flex; border: 1px solid var(--line); border-radius: 10px;
-         overflow: hidden; }
-  .seg-btn { flex: 1; font-family: inherit; font-size: 13px; font-weight: 500;
-             padding: 8px 10px; border: none; background: var(--surface); color: var(--ink-3);
-             cursor: pointer; }
-  .seg-btn + .seg-btn { border-left: 1px solid var(--line); }
-  .seg-btn.on { background: var(--accent); color: #fff; }
+  .seg { display: flex; }
+  .seg-btn { flex: 1; }
 
-  .btn { font-size: 13px; height: 32px; padding: 0 14px; border: none;
-         border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer;
-         font-weight: 600; font-family: inherit; }
-  .btn:disabled { opacity: .6; cursor: not-allowed; }
-  .btn-block { width: 100%; height: 36px; font-size: 13px; }
-  .btn-quiet { background: var(--surface); color: var(--ink-3); border: 1px solid var(--line);
-               font-weight: 500; height: 28px; padding: 0 10px; }
-  .btn-quiet:hover { background: var(--bg); }
-  .btn-danger { background: var(--surface); color: var(--bad); border: 1px solid var(--bad-line);
-                font-weight: 500; height: 28px; padding: 0 10px; }
-  .btn-danger:hover { background: var(--bad-bg); }
+  /* Row actions in the alerts table stay compact. */
+  .btn-quiet, .btn-danger { min-height: var(--ctl-h-sm); padding: 0 12px; font-size: 13px; }
 
   .msg { font-size: 13px; margin-top: 10px; min-height: 16px; }
   .msg.err { color: #c33; }

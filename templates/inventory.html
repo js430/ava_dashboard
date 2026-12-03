@@ -53,24 +53,14 @@
   .bin.full .bin-bar-fill { background: var(--warn-solid); }
 
   /* ── Buttons / inputs, oversized on purpose ── */
-  .btn { font-size: 14px; font-weight: 600; height: 44px; padding: 0 18px; border: none; border-radius: 14px; background: var(--accent); color: #fff; cursor: pointer; }
-  .btn:disabled { opacity: .55; cursor: not-allowed; }
-  .btn-plain { background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); }
-  .btn-danger { background: var(--bad-solid); }
-  .btn-sm { height: 36px; padding: 0 12px; font-size: 13px; }
-  .btn-block { width: 100%; }
   label.f-label { font-size: 13px; color: var(--ink-3); margin-bottom: 5px; display: block; }
-  input[type=text], input[type=number], select, textarea {
-    width: 100%; font-size: 15px; height: 44px; padding: 0 12px; border: 1px solid var(--line);
-    border-radius: 14px; background: var(--surface); color: var(--ink); font-family: inherit;
-  }
-  textarea { height: auto; padding: 10px 12px; min-height: 70px; resize: vertical; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  input[type=text], input[type=number], select, textarea { width: 100%; font-size: 15px; }
+  textarea { min-height: 70px; resize: vertical; }
   .frow { margin-bottom: 12px; }
   .frow-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .frow-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
   .check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 0; }
-  .check-row input { width: auto; height: auto; accent-color: var(--accent); }
+  .check-row input { width: 20px; height: 20px; }
 
   /* ── Zone picker (stow) ── */
   .zone-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 4px; }
@@ -186,7 +176,7 @@
           <div class="zone-pick" id="zonePick"></div>
         </div>
 
-        <button class="btn btn-block" id="addCardBtn" onclick="submitIntake()">Add &amp; stow</button>
+        <button class="btn btn-primary btn-block" id="addCardBtn" onclick="submitIntake()">Add &amp; stow</button>
       </div>
     </div>
   </div>
@@ -471,7 +461,7 @@ async function loadPickQueue(){
               ${c.cant_find ? '<span class="cantfind-chip">Flagged can’t find</span>' : ''}
             </div>
             <div class="pickcard-actions">
-              <button class="btn btn-sm" onclick="changeStatus(${c.id}, 'picked')">Picked</button>
+              <button class="btn btn-primary btn-sm" onclick="changeStatus(${c.id}, 'picked')">Picked</button>
               <button class="btn btn-plain btn-sm btn-danger" style="color:var(--bad);border-color:#fca5a5"
                 onclick="cantFind(${c.id})">Can’t find</button>
             </div>

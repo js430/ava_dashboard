@@ -38,9 +38,6 @@
   .main { padding: 20px; max-width: 900px; margin: 0 auto; }
 
   .cat-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
-  .cat-tab { font-size: 13px; font-weight: 600; color: var(--ink-3); padding: 7px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); cursor: pointer; white-space: nowrap; }
-  .cat-tab:hover { background: var(--bg); }
-  .cat-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .cat-add-btn { font-size: 13px; font-weight: 600; color: var(--link); padding: 7px 14px; border: 1px dashed var(--accent-line); border-radius: 20px; background: none; cursor: pointer; white-space: nowrap; }
   .cat-add-btn:hover { background: var(--accent-soft); }
   .icon-btn { font-size: 13px; color: var(--ink-4); background: none; border: none; cursor: pointer; padding: 2px 4px; border-radius: 8px; line-height: 1; }
@@ -106,14 +103,9 @@
   .photo-caption { font-size: 13px; color: var(--ink-2); word-break: break-word; }
   .photo-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
   .add-photo { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--surface-3); }
-  .add-photo input[type=text] { width: 100%; font-family: inherit; font-size: 13px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; }
+  .add-photo input[type=text] { width: 100%; }
   .add-photo-row { display: flex; justify-content: flex-end; margin-top: 6px; gap: 8px; align-items: center; }
 
-  .btn { font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-  .btn:hover { background: var(--accent-hover); }
-  .btn:disabled { opacity: .5; cursor: default; }
-  .btn-plain { font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-3); cursor: pointer; }
-  .btn-plain:hover { background: var(--bg); }
 
   @media (max-width: 640px) {
     .header { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; }
@@ -370,7 +362,7 @@ function renderTipsSection(mod){
       <div class="add-tip">
         <textarea id="newtip-${mod.id}" placeholder="Share a tip…"></textarea>
         <div class="add-tip-row">
-          <button class="btn" onclick="submitTip(${mod.id})">Post tip</button>
+          <button class="btn btn-primary" onclick="submitTip(${mod.id})">Post tip</button>
         </div>
       </div>
     </div>
@@ -434,7 +426,7 @@ function startEditEntry(entryId){
   const current = cell.textContent;
   cell.innerHTML = `<textarea class="tip-edit-area" id="editarea-${entryId}">${esc(current)}</textarea>
     <div class="tip-edit-actions">
-      <button class="btn" onclick="saveEditEntry(${entryId})">Save</button>
+      <button class="btn btn-primary" onclick="saveEditEntry(${entryId})">Save</button>
       <button class="btn-plain" onclick="loadTips(true)">Cancel</button>
     </div>`;
 }
@@ -483,7 +475,7 @@ function renderLocationsSection(mod){
         <div style="height:6px"></div>
         <input type="text" class="loc-input" id="newlocaddr-${mod.id}" placeholder="Address">
         <div class="add-tip-row">
-          <button class="btn" onclick="submitLocation(${mod.id})">Add location</button>
+          <button class="btn btn-primary" onclick="submitLocation(${mod.id})">Add location</button>
         </div>
       </div>
     </div>
@@ -544,7 +536,7 @@ function startEditLocation(locationId){
     <div style="height:6px"></div>
     <input type="text" class="loc-input" id="editlocaddr-${locationId}" value="${esc(loc.address)}">
     <div class="tip-edit-actions">
-      <button class="btn" onclick="saveEditLocation(${locationId})">Save</button>
+      <button class="btn btn-primary" onclick="saveEditLocation(${locationId})">Save</button>
       <button class="btn-plain" onclick="loadTips(true)">Cancel</button>
     </div>`;
 }
@@ -593,7 +585,7 @@ function renderPhotosSection(mod){
         <div class="add-photo-row">
           <span id="photofilename-${mod.id}" class="tip-time"></span>
           <button class="btn-plain" onclick="document.getElementById('photofile-${mod.id}').click()">Choose photo</button>
-          <button class="btn" onclick="submitPhoto(${mod.id})">Post photo</button>
+          <button class="btn btn-primary" onclick="submitPhoto(${mod.id})">Post photo</button>
         </div>
       </div>
     </div>
@@ -658,7 +650,7 @@ function startEditPhotoCaption(photoId){
   const cell = document.getElementById('photo-caption-' + photoId);
   cell.innerHTML = `<input type="text" class="loc-input" id="editphotocaption-${photoId}" value="${esc(photo.caption)}">
     <div class="tip-edit-actions">
-      <button class="btn" onclick="saveEditPhotoCaption(${photoId})">Save</button>
+      <button class="btn btn-primary" onclick="saveEditPhotoCaption(${photoId})">Save</button>
       <button class="btn-plain" onclick="loadTips(true)">Cancel</button>
     </div>`;
 }

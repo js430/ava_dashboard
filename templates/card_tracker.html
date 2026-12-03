@@ -47,18 +47,8 @@
   .info-hidden-tag { font-size: 10px; font-weight: 600; color: var(--ink-4); text-transform: none; }
   .table-header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .table-header-title { font-size: 14px; font-weight: 600; color: var(--ink); }
-  .btn-group { display: flex; }
-  .btn-group button { font-size: 13px; height: 30px; padding: 0 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
-  .btn-group button:first-child { border-radius: 8px 0 0 8px; }
-  .btn-group button:last-child { border-radius: 0 8px 8px 0; }
-  .btn-group button:not(:first-child) { border-left: none; }
-  .btn-group button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .search-input { font-size: 13px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); width: 180px; }
-  .refresh-btn { font-size: 13px; height: 30px; padding: 0 12px; border: none; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
-  .refresh-btn:disabled { opacity: .6; cursor: not-allowed; }
   .refresh-note { font-size: 13px; color: var(--ink-4); margin-left: auto; }
-  .clear-filters-btn { font-size: 13px; color: var(--link); background: none; border: none; cursor: pointer; padding: 0; white-space: nowrap; }
-  .clear-filters-btn:hover { text-decoration: underline; }
   .filter-count { font-size: 13px; color: var(--ink-4); white-space: nowrap; }
   .col-toggle { position: relative; display: inline-flex; }
   .col-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; min-width: 170px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.10); z-index: 400; }
@@ -115,7 +105,6 @@
   .import-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
   .import-header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .import-title { font-size: 14px; font-weight: 600; color: var(--ink); }
-  .import-header select, .import-header input[type=text] { font-size: 13px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
   .import-note { font-size: 13px; color: var(--ink-4); margin-left: auto; }
   .import-body { padding: 12px 16px; display: none; }
   .import-body.visible { display: block; }
@@ -128,7 +117,7 @@
   .preview-row .pmeta { color: var(--ink-4); }
   .dup-tag { font-size: 12px; font-weight: 700; color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 1px 6px; }
   .import-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-  .import-actions .refresh-btn { background: var(--good-solid); }
+  .import-actions .refresh-btn, .import-actions .refresh-btn:hover:not(:disabled) { --b-bg: var(--good-solid); --b-edge: var(--good-solid); }
   .import-actions .refresh-btn:disabled { background: var(--good-solid); }
   .detail-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: none; margin-bottom: 16px; }
   .detail-card.visible { display: block; }
