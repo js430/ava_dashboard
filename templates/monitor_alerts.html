@@ -129,6 +129,8 @@
               font-size: 12.5px; color: var(--ink-3); cursor: pointer;
               border-bottom: 1px solid var(--bg); }
   .chan-row:last-child { border-bottom: none; }
+  .chan-search { margin-bottom: 8px; }
+  .chan-empty { padding: 10px; font-size: 12.5px; color: var(--ink-4); }
   .chan-row:hover { background: var(--surface-2); }
   .chan-row.on { background: var(--accent-soft); color: var(--ink-2); font-weight: 500; }
   .chan-row input { width: 18px; height: 18px; }
@@ -278,7 +280,10 @@
         </div>
 
         <div class="field">
-          <label class="label">Channels</label>
+          <label class="label" for="aChanSearch">Channels</label>
+          <input type="text" id="aChanSearch" class="chan-search" maxlength="60"
+                 autocomplete="off" placeholder="Search channels"
+                 oninput="filterChannels('a')" onkeydown="chanSearchKey(event, 'a')">
           <div class="chan-list" id="aChannels"></div>
           <div class="hint" id="aChannelHint">
             Leave all unpicked to watch every monitor channel.
@@ -350,7 +355,10 @@
         </div>
 
         <div class="field">
-          <label class="label">Channels</label>
+          <label class="label" for="eChanSearch">Channels</label>
+          <input type="text" id="eChanSearch" class="chan-search" maxlength="60"
+                 autocomplete="off" placeholder="Search channels"
+                 oninput="filterChannels('e')" onkeydown="chanSearchKey(event, 'e')">
           <div class="chan-list" id="eChannels"></div>
           <div class="hint" id="eChannelHint">
             Leave all unticked to watch every monitor channel.
@@ -430,6 +438,54 @@ async function loadAlerts() {
   }
 }
 
+// Live channel search. Hides rows instead of redrawing, so the search box
+// keeps focus and ticked channels stay ticked while hidden. Every word typed
+// must appear in the name, in any order, ignoring capitals and accents
+// ("pokemon center" finds "Pokémon Center", "early target" finds
+// "Target — early info").
+function foldText(t) {
+  return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+function filterChannels(pre) {
+  const input = document.getElementById(pre + "ChanSearch");
+  const box = document.getElementById(pre + "Channels");
+  input.style.display = channels.length ? "" : "none";
+  if (!channels.length) return;
+  const words = foldText(input.value).split(/\s+/).filter(Boolean);
+  let shown = 0;
+  box.querySelectorAll(".chan-row").forEach(row => {
+    const c = channels[Number(row.dataset.i)];
+    const name = foldText(c && c.name);
+    const ok = words.every(w => name.includes(w));
+    row.style.display = ok ? "" : "none";
+    if (ok) shown++;
+  });
+  let empty = box.querySelector(".chan-empty");
+  if (!shown) {
+    if (!empty) {
+      empty = document.createElement("div");
+      empty.className = "chan-empty";
+      box.appendChild(empty);
+    }
+    empty.textContent = "No channels match \u201c" + input.value.trim() + "\u201d.";
+  } else if (empty) {
+    empty.remove();
+  }
+}
+
+// Escape clears the search; Enter does nothing (there's no form to submit).
+function chanSearchKey(e, pre) {
+  if (e.key === "Escape" && e.target.value) {
+    e.target.value = "";
+    filterChannels(pre);
+    e.preventDefault();
+    e.stopPropagation();
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+  }
+}
+
 // Rows are addressed by INDEX, never by interpolating a channel name into an
 // onclick — a name like "Sam's Club" would close the attribute on its
 // apostrophe.
@@ -437,7 +493,7 @@ function drawChannels() {
   const box = document.getElementById("aChannels");
   box.innerHTML = channels.length
     ? channels.map((c, i) =>
-        '<label class="chan-row' + (picked.channels.has(c.id) ? ' on' : '') + '">' +
+        '<label class="chan-row' + (picked.channels.has(c.id) ? ' on' : '') + '" data-i="' + i + '">' +
           '<input type="checkbox"' + (picked.channels.has(c.id) ? ' checked' : '') +
             ' onchange="toggleChannel(' + i + ')">' +
           '<span>' + esc(c.name) + '</span>' +
@@ -445,6 +501,7 @@ function drawChannels() {
     : '<span class="chip-none">No monitor channels are set up yet — an alert '
       + 'will watch every restock until they are.</span>';
 
+  filterChannels("a");
   const hint = document.getElementById("aChannelHint");
   hint.style.display = channels.length ? "block" : "none";
   const clearBtn = document.getElementById("aChanClear");
@@ -575,6 +632,7 @@ async function addAlert() {
     document.getElementById("aMatchAll").checked = false;
     toggleMatchAll();
     picked.channels.clear();
+    document.getElementById("aChanSearch").value = "";
     drawChannels();
     document.getElementById("aPrice").value = "";
     document.getElementById("aKeyword").focus();
@@ -655,6 +713,7 @@ function openEditModal(i) {
   document.getElementById("ePrice").value =
     a.max_price_usd ? String(a.max_price_usd) : "";
   toggleEditMatchAll();
+  document.getElementById("eChanSearch").value = "";
   drawEditChannels();
   say("eMsg", "", "");
   document.getElementById("editModal").style.display = "flex";
@@ -669,7 +728,7 @@ function drawEditChannels() {
   const box = document.getElementById("eChannels");
   box.innerHTML = channels.length
     ? channels.map((c, i) =>
-        '<label class="chan-row' + (editPicked.channels.has(c.id) ? ' on' : '') + '">' +
+        '<label class="chan-row' + (editPicked.channels.has(c.id) ? ' on' : '') + '" data-i="' + i + '">' +
           '<input type="checkbox"' + (editPicked.channels.has(c.id) ? ' checked' : '') +
             ' onchange="toggleEditChannel(' + i + ')">' +
           '<span>' + esc(c.name) + '</span>' +
@@ -677,6 +736,7 @@ function drawEditChannels() {
     : '<span class="chip-none">No monitor channels are set up yet — an alert '
       + 'will watch every restock until they are.</span>';
 
+  filterChannels("e");
   const hint = document.getElementById("eChannelHint");
   hint.style.display = channels.length ? "block" : "none";
   const clearBtn = document.getElementById("eChanClear");
