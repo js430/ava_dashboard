@@ -429,6 +429,7 @@ body.rm-public { margin: 0; min-height: 100vh; background: var(--bg); color: var
 
 /* Meter bars: ten notches, green, amber, red, with the number always written out. */
 .rm-meter-row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 800; color: var(--ink); }
+.rm-meter-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .rm-meter { position: relative; height: 16px; margin-top: 6px; border-radius: 9px; background: var(--surface-3); box-shadow: inset 0 0 0 2px var(--ink); overflow: hidden; }
 .rm-meter > b { position: absolute; left: 2px; top: 2px; bottom: 2px; border-radius: 7px; background: #3E9B57; max-width: calc(100% - 4px); }
 .rm-meter > b::after { content: ""; position: absolute; left: 5px; right: 5px; top: 2px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.5); }
@@ -450,7 +451,7 @@ html[data-theme="dark"] .rm-meter::after { background: repeating-linear-gradient
 
 /* Yes / No prompt, opened next to the button that asked. */
 .rm-ask { position: absolute; z-index: 1100; display: flex; align-items: flex-end; gap: 8px; width: min(420px, calc(100vw - 24px)); }
-.rm-ask-msg { flex: 1; padding: 12px 14px; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--ink); white-space: pre-line; }
+.rm-ask-msg { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 12px 14px; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--ink); white-space: pre-line; }
 .rm-ask-pick { flex: none; width: 104px; padding: 5px; }
 .rm-ask-pick button {
   display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0 10px 0 28px; border: none; border-radius: 9px;

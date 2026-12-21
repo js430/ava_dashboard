@@ -1295,10 +1295,11 @@ async function identifyScannedCard(){
     data = await resp.json();
     if (scansLeft != null){
       // A refused scan (429) means none left. Any other answer past the page
-      // check (403) used one up, whether or not the card was recognised.
+      // check (403) and the size check (413) used one up, whether or not the
+      // card was recognised.
       if (typeof data.scans_left === 'number') scansLeft = data.scans_left;
       else if (resp.status === 429) scansLeft = 0;
-      else if (resp.status !== 403) scansLeft = Math.max(0, scansLeft - 1);
+      else if (resp.status !== 403 && resp.status !== 413) scansLeft = Math.max(0, scansLeft - 1);
       drawScanMeter();
     }
     if (!resp.ok || data.error){

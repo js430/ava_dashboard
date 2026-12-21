@@ -9,6 +9,8 @@
       member   = not is_guest            → full restock pages, Card prices, Staff if allowed
       demo     = is_guest with a Discord id, or a /sample* page → sample restock pages
       anon     = is_guest with no Discord id → Card prices only, plus Sign in
+      regional = no member role but live access to some areas → their real
+                 restock pages, no Alerts setup or Portfolios
     Staff links keep their exact old gates (is_admin / mod / all_mods / is_mod). -#}
 {%- set _s = request.session -%}
 {%- set _act = active|default('') -%}
@@ -18,16 +20,17 @@
 {%- set _admin = is_admin|default(false) -%}
 {%- set _mod = is_mod|default(false) -%}
 {%- set _anon = _guest and not _uid -%}
-{%- set _demo = (not _anon) and (_sample or (_guest and _uid)) -%}
-{%- set _member = not _guest and not _sample -%}
+{%- set _regional = _uid and _s.get('member', True) is false and _s.get('regions') -%}
+{%- set _demo = (not _anon) and (not _regional) and (_sample or (_guest and _uid)) -%}
+{%- set _member = _regional or (not _guest and not _sample) -%}
 {%- set _net = _admin or _s.get('mod', False) or _s.get('all_mods', False) -%}
 {%- set _staffok = _member and (_net or _admin or _mod) -%}
 
 {%- set prices = [] -%}
 {%- set _ = prices.append(('catalog', 'Catalog', '/catalog')) -%}
-{%- set _ = prices.append(('tracker', 'Card tracker', '/sample-card-tracker' if _sample else '/card-tracker')) -%}
+{%- set _ = prices.append(('tracker', 'Card tracker', '/sample-card-tracker' if _sample or _guest or _regional else '/card-tracker')) -%}
 {%- set _ = prices.append(('weekly', 'This week', '/weekly')) -%}
-{%- if not _sample %}{% set _ = prices.append(('portfolios', 'Portfolios', '/portfolios')) %}{% endif -%}
+{%- if not _sample and not _regional %}{% set _ = prices.append(('portfolios', 'Portfolios', '/portfolios')) %}{% endif -%}
 {%- set _ = prices.append(('grading', 'Grading calculator', '/grading-calculator')) -%}
 {%- if _s.get('inventory_access', False) and not _sample %}{% set _ = prices.append(('inventory', 'Inventory', '/inventory')) %}{% endif -%}
 
@@ -38,7 +41,7 @@
   {%- if _admin %}{% set _ = staff.append(('analytics', 'Analytics', '/analytics')) %}{% endif -%}
   {%- if _admin %}{% set _ = staff.append(('contributors', 'Contributors', '/contributors')) %}{% endif -%}
   {%- if _net %}{% set _ = staff.append(('network', 'Network', '/invite-network')) %}{% endif -%}
-  {%- if _net %}{% set _ = staff.append(('tracker_admin', 'Tracker management', '/tracker-admin')) %}{% endif -%}
+  {%- if _admin or _s.get('mod', False) %}{% set _ = staff.append(('tracker_admin', 'Tracker management', '/tracker-admin')) %}{% endif -%}
   {%- if _net and _s.get('mod', False) %}{% set _ = staff.append(('autodelete', 'Auto-delete rules', '/auto-delete-rules')) %}{% endif -%}
   {%- if _admin %}{% set _ = staff.append(('raffle', 'Raffle', '/raffle-wheel')) %}{% endif -%}
   {%- if _admin or _mod %}{% set _ = staff.append(('sample', 'Sample dashboard', '/sample')) %}{% endif -%}
@@ -61,7 +64,7 @@
   {%- set _ = main.append(('restocks', 'Restocks', '/')) -%}
   {%- set _ = main.append(('map', 'Map', '/map')) -%}
   {%- set _ = main.append(('status', 'Store status', '/status')) -%}
-  {%- if not region_limited|default(false) %}{% set _ = main.append(('alerts', 'Alerts setup', '/monitor-alerts-setup')) %}{% endif -%}
+  {%- if not region_limited|default(false) and not _regional %}{% set _ = main.append(('alerts', 'Alerts setup', '/monitor-alerts-setup')) %}{% endif -%}
   {%- if _uid %}{% set _ = main.append(('guide', 'Guide', '/tips')) %}{% endif -%}
   {%- set _ = main.append(('prices', 'Card prices', '/catalog')) -%}
   {%- if staff %}{% set _ = main.append(('staff', 'Staff', staff[0][2])) %}{% endif -%}

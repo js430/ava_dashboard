@@ -157,6 +157,10 @@ def parse_eastern(raw):
         return None
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=EASTERN)
+    # A mistyped year (0001, 9999) isn't a usable date, and the far ends
+    # overflow when converted to UTC.
+    if not 2000 <= parsed.year <= 2100:
+        return None
     return parsed.astimezone(timezone.utc)
 
 

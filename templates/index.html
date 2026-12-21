@@ -574,8 +574,8 @@ async function loadForecasts(){
   if(!document.getElementById("oddsBody")) return;
   try{
     const r=await fetch("/api/restock-forecasts");
-    fcData=r.ok?await r.json():{ready:false,forecasts:[]};
-  }catch(e){ fcData={ready:false,forecasts:[]}; }
+    fcData=r.ok?await r.json():{failed:true,forecasts:[]};
+  }catch(e){ fcData={failed:true,forecasts:[]}; }
   renderOdds();
 }
 function stepForecastDay(d){ fcDay=(fcDay+d+7)%7; renderOdds(); }
@@ -597,6 +597,7 @@ function renderOdds(){
   const say=(t)=>{ const p=document.createElement("p"); p.className="rm-odds-msg"; p.textContent=t; body.appendChild(p); };
   note.textContent="The chance a store restocks on that day of the week, from the last 6 months of reports. The same forecast as Ava's in Discord, updated every night.";
   if(!fcData){ say("Loading the forecast…"); return; }
+  if(fcData.failed){ say("The forecast couldn't be loaded. Refresh the page to try again."); return; }
   const inArea=(fcData.forecasts||[]).filter(f=>f.region===currentRegion);
   if(!inArea.length){ say(fcData.ready?"No forecast for this area yet. Stores need at least two restocks in the last 6 months.":"The forecast isn't ready yet. It's worked out every night."); return; }
   const mine=selectedLocs.size?inArea.filter(f=>selectedLocs.has(`${f.store}||${f.location}`)):inArea;
@@ -683,7 +684,7 @@ function renderSidebar(data){
       const compoundKey=`${store}||${item.location}`;
       const chk=selectedLocs.has(compoundKey);
       const lbl=`<span class="loc-link">${esc(item.location)}</span>`;
-      html+=`<label class="loc-item"><input type="checkbox" ${chk?'checked':''} onchange="toggleLocation('${compoundKey.replace(/'/g,"\\'")}',this.checked)">${lbl}</label>`;
+      html+=`<label class="loc-item"><input type="checkbox" ${chk?'checked':''} onchange="toggleLocation(${esc(JSON.stringify(compoundKey))},this.checked)">${lbl}</label>`;
     });
     html+=`</div></div>`;
   });
