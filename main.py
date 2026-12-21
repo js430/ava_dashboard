@@ -612,7 +612,10 @@ class CSRFMiddleware(BaseHTTPMiddleware):
                 and request.url.path not in CSRF_EXEMPT_PATHS):
             cookie_token = request.cookies.get(CSRF_COOKIE_NAME)
             header_token = request.headers.get(CSRF_HEADER_NAME)
-            if not cookie_token or not header_token or not secrets.compare_digest(cookie_token, header_token):
+            if not cookie_token or not header_token or not secrets.compare_digest(
+                    # Bytes: compare_digest raises on non-ASCII strings.
+                    cookie_token.encode("utf-8", "surrogatepass"),
+                    header_token.encode("utf-8", "surrogatepass")):
                 return JSONResponse(
                     {"detail": "Missing or invalid CSRF token. Reload the page and try again."},
                     status_code=403)
@@ -1951,6 +1954,10 @@ async def api_billing_checkout(request: Request):
         raise HTTPException(status_code=401, detail="Sign in first.")
     if not billing.stripe_configured():
         raise HTTPException(status_code=503, detail="Billing isn't configured yet.")
+    # The page hides the plan buttons for a current member, but a tab left
+    # open would still start a second subscription and bill them twice.
+    if await account_has_access(request):
+        raise HTTPException(status_code=409, detail="You already have a membership.")
 
     # The plan arrives as a slug and is resolved server-side. A price id from
     # the browser would let anyone check out at any price on the account.
@@ -2801,8 +2808,8 @@ async def api_inventory_create_card(request: Request, user=Depends(require_inven
     there's no unassigned/unstowed state to leave a card sitting in."""
     body = await request.json()
     zone_id = body.get("zone_id")
-    if not zone_id:
-        raise HTTPException(status_code=400, detail="zone_id is required")
+    if not _is_int_id(zone_id):
+        raise HTTPException(status_code=400, detail="Pick a zone for this card.")
 
     def _s(key, limit=120):
         return str(body.get(key) or "").strip()[:limit]
@@ -2819,6 +2826,10 @@ async def api_inventory_create_card(request: Request, user=Depends(require_inven
 
     pool = request.app.state.db
     async with pool.acquire() as conn:
+        # Checked before the insert: a bad zone used to leave the card saved
+        # with no bin, where no list would ever show it.
+        if not await conn.fetchval("SELECT 1 FROM inv_zones WHERE id = $1", zone_id):
+            raise HTTPException(status_code=400, detail="That zone doesn't exist. Pick another one.")
         row = await conn.fetchrow(
             """
             INSERT INTO inv_cards (player, year, manufacturer, set_name, card_number,
@@ -2836,7 +2847,7 @@ async def api_inventory_create_card(request: Request, user=Depends(require_inven
                                   actor=str(user["id"]))
 
     try:
-        b = await inventory.stow_card(pool, card_id, int(zone_id), actor=str(user["id"]))
+        b = await inventory.stow_card(pool, card_id, zone_id, actor=str(user["id"]))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return JSONResponse({"id": card_id, "bin": b}, headers={"Cache-Control": "no-store"})
@@ -3330,10 +3341,11 @@ async def api_portfolio_add(request: Request, user=Depends(get_member_or_subscri
                     await conn.execute(
                         "UPDATE tracked_cards SET source_id = $1 "
                         "WHERE id = $2 AND source_id IS NULL", source_id, card_id)
-            await conn.execute(
+            linked = await conn.execute(
                 "INSERT INTO user_tracked_cards (user_id, card_id) VALUES ($1, $2) "
                 "ON CONFLICT DO NOTHING", user_id, card_id)
-        new_count = count + 1
+        # "INSERT 0 0" means the card was already in this portfolio.
+        new_count = count + (0 if linked.endswith(" 0") else 1)
 
     refresh = {"snapshot_added": False, "credits": 0, "scored": False}
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -5434,6 +5446,7 @@ async def tips_page(request: Request):
         "user_id": user["id"],
         "is_admin": int(user["id"]) in ADMIN_USER_IDS,
         "is_mod": request.session.get("mod", False),
+        "is_guest": is_demo(request),   # which nav links to show
         # For the per-module Google Maps JavaScript API map — same key/pattern
         # map.html already uses, client-visible by design (Maps API keys are
         # restricted by HTTP referrer in Google Cloud Console, not secrecy).
@@ -6003,7 +6016,7 @@ async def _grading_catalog_row(pool, game: str, catalog_id: str, name: str,
     one row matching the typed name (and set and number, when given). None
     when nothing — or more than one row — matches."""
     async with pool.acquire() as conn:
-        if str(catalog_id or "").strip().isdigit():
+        if str(catalog_id or "").strip().isdecimal():
             return await conn.fetchrow(
                 "SELECT id, set_id, set_name, card_name, card_number, raw_price, "
                 "price_source, priced_at FROM catalog_cards WHERE id = $1 AND game = $2",
@@ -8799,9 +8812,11 @@ async def api_monitor_alerts_toggle(request: Request, alert_id: int,
                                     user=Depends(get_current_user)):
     """Pause or resume an alert without losing what it was set to."""
     body = await request.json()
+    enabled = body.get("enabled", True)
+    if not isinstance(enabled, bool):
+        raise HTTPException(status_code=400, detail="Choose whether the alert is on or off.")
     row = await monitor_alerts.set_enabled(
-        request.app.state.db, int(user["id"]), alert_id,
-        bool(body.get("enabled", True)))
+        request.app.state.db, int(user["id"]), alert_id, enabled)
     if row is None:
         raise HTTPException(status_code=404, detail="That alert is already gone.")
     return JSONResponse({"alert": _alert_json(row)},

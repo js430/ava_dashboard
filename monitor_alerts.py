@@ -321,7 +321,7 @@ def validate(payload: dict, allowed_channel_ids) -> tuple:
     is rejected rather than trimmed away silently: a member whose channel
     quietly vanished would think they were covered when they weren't.
     """
-    match_all = bool(payload.get("match_all"))
+    match_all = payload.get("match_all") is True   # "false" is not a yes
     keyword = normalize_keyword(payload.get("keyword"))
     if match_all:
         # The keyword box is ignored when someone asks for everything, and

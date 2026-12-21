@@ -2659,7 +2659,8 @@ function renderBackfill(bf){
     return;
   }
 
-  if (bf.error){
+  // Setup detail meant for staff, so only admins see it.
+  if (bf.error && IS_ADMIN){
     el.className = 'backfill err';
     el.textContent = bf.error;
     el.style.display = 'block';

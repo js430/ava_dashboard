@@ -129,7 +129,9 @@ const BLURBS = {
   cooling: 'Cards that have been slipping, or jumped quickly on little history.'
 };
 const EMPTY_LIST = 'Nothing here this week.';
-const EMPTY_ALL = 'Not enough price history yet — this fills in after a week or two.';
+const EMPTY_ALL = {{ 'true' if is_guest else 'false' }}
+  ? 'No cards from the newest sets made these lists.'
+  : 'Not enough price history yet — this fills in after a week or two.';
 const EMPTY_PERIOD = 'Not enough price history for this period yet.';
 // "past month" / "past 3 months" phrasing for the longer risers/fallers lists.
 const PERIOD_PHRASE = {'1m': 'over the past month', '3m': 'over the past 3 months', '6m': 'over the past 6 months'};

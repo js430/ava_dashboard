@@ -324,7 +324,7 @@
   </div>
 
   <!-- Edit modal -->
-  <div id="editModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); align-items:center; justify-content:center; z-index:1000;">
+  <div id="editModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); align-items:center; justify-content:center; z-index:1000; overflow-y:auto;">
     <div class="card" style="max-width:500px; width:90%; margin:auto; box-shadow:0 10px 40px rgba(0,0,0,0.2);">
       <div class="card-head">
         <div class="card-title">Edit alert</div>
@@ -655,6 +655,7 @@ function duplicateAlert(i) {
   toggleMatchAll();
   document.getElementById("aExclude").value = (a.exclude_keywords || []).join(", ");
   picked.channels = new Set(a.channel_ids || []);
+  document.getElementById("aChanSearch").value = "";
   drawChannels();
   // A cap at the default is the same as leaving the box blank, so show it blank.
   const cap = Number(a.max_price_usd);
